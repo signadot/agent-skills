@@ -21,8 +21,25 @@ on next start and triggers when the conversation matches its scope.
 
 ## Skills
 
-New to Signadot? Start with [`signadot-trial`](skills/signadot-trial/): it creates
-your account and a local cluster, so nothing needs to be set up first.
+New to Signadot? Check whether it fits your org with [`signadot-fit`](skills/signadot-fit/),
+then try it with [`signadot-trial`](skills/signadot-trial/): it creates your account and a
+local cluster, so nothing needs to be set up first.
+
+### [`signadot-fit`](skills/signadot-fit/)
+
+Check whether Signadot fits your org, in about five minutes of conversation.
+Your agent explains Signadot, asks five questions about your whole org's stack
+and how much change goes through it, and gives a two-part verdict with sources:
+can it work in your stack, and is it worth it now. It only talks: it reads
+public Signadot pages, and nothing on your computer.
+
+It's a single file, so there's nothing to install. Paste this into your agent:
+
+    Read https://www.signadot.com/skills/signadot-fit/SKILL.md and run it.
+
+Or keep it as a skill:
+
+    npx skills add signadot/agent-skills --skill signadot-fit
 
 ### [`signadot-trial`](skills/signadot-trial/)
 
