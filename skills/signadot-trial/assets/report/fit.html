@@ -37,8 +37,8 @@ work: OpenTelemetry in the services that don't have it yet, and your SQS consume
 <td><a href="https://www.signadot.com/docs/installation/signadot-operator">Operator</a></td></tr>
 <tr><td>Kafka</td><td>✓</td><td>Consumers check the routing key on each message (a consumer group per sandbox).</td>
 <td><a href="https://www.signadot.com/docs/guides/set-up-message-queue-isolation/kafka">Kafka</a> · <a href="kafka.html">you saw this</a></td></tr>
-<tr><td>A few services on ECS</td><td>⚠</td><td>They can be a sandbox's dependencies through a resource plugin, but
-can't be sandboxed themselves.</td><td><a href="https://www.signadot.com/docs/concepts/resources">Resources</a></td></tr>
+<tr><td>A few services on ECS</td><td>⚠</td><td>They can be a sandbox's dependencies through a resource plugin, and
+can be sandboxed themselves with routing done in your gateway or app.</td><td><a href="https://www.signadot.com/docs/concepts/resources">Resources</a></td></tr>
 </tbody></table></div>
 -->
 </section>
