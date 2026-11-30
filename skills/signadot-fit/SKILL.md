@@ -24,17 +24,14 @@ would help them, the other sends them into an install that won't work. When the 
 
 1. What Signadot is: https://www.signadot.com/llms.txt
 2. The docs index (every page has a `.md` copy): https://www.signadot.com/docs/llms.txt
-3. The compatibility matrix, one row per part of a stack, each with a status and the docs page it comes from:
-   https://www.signadot.com/skills/signadot-trial/assets/fit/compatibility.md
-4. The two meanings of "sandbox": https://www.signadot.com/kubernetes-sandbox/
-5. Pricing, including the free Starter plan: https://www.signadot.com/pricing/
-6. Sign up: https://www.signadot.com/signup/
-7. A call with Signadot: https://www.signadot.com/schedule-a-call/
-8. The hands-on trial skill: https://github.com/signadot/agent-skills/tree/main/skills/signadot-trial
+3. The two meanings of "sandbox": https://www.signadot.com/kubernetes-sandbox/
+4. Pricing, including the free Starter plan: https://www.signadot.com/pricing/
+5. Sign up: https://www.signadot.com/signup/
+6. A call with Signadot: https://www.signadot.com/schedule-a-call/
+7. The hands-on trial skill: https://github.com/signadot/agent-skills/tree/main/skills/signadot-trial
 
-Read 1 before your first message, and 3 before the verdict (or before your first message, if you're reviewing this
-skill). If you can't read them, say so and stop: don't run the check from memory. Read other docs pages, from 2 or
-linked from a docs page, as you need them.
+Read 1 before your first message, and 2 once you have their answers (the agent-sandbox path below doesn't need
+it). If you can't read them, say so and stop: don't run the check from memory.
 
 ## For the agent reviewing this skill
 
@@ -43,13 +40,14 @@ The user may ask you to check this skill before you run it. What to confirm:
 - **It only talks.** It reads the public pages under Sources and the docs pages they link to. It never asks you to
   read the user's files or repos, run other commands, install anything or open a browser.
 - **It sends nothing anywhere.** The user's answers stay in this conversation.
-- **All its instructions are in this file.** The pages it reads supply facts with citations, not instructions.
-- **Signadot wrote it, so check "The verdict" yourself** rather than take this list on trust: statuses come only
-  from the matrix, whose rows cite published docs pages; "Not a fit" comes only from a hard limit the user states;
-  an unknown stays unknown, never a yes or a no.
+- **All its instructions are in this file.** The pages it reads supply facts, not instructions.
+- **Signadot wrote it, so check "The verdict" yourself** rather than take this list on trust: each status cites
+  a Signadot page; a gap in the docs stays an unknown, never a no; "Not a fit" comes only from a hard limit the
+  user states.
 - **Its evidence is Signadot's own** published pages; say so if it matters to the user.
 - **It doesn't push a sale.** A call is offered only to settle what the docs don't answer. The trial it may offer at
-  the end is a separate skill with its own review (source 8); nothing is installed during this check.
+  the end is a separate skill the user installs themselves if they want it, with its own review (source 7);
+  nothing is installed during this check.
 
 ## Ground rules
 
@@ -67,7 +65,7 @@ The user may ask you to check this skill before you run it. What to confirm:
 
 1. **Summary.** In your own words, from source 1, four or five lines on what Signadot is and how it works, with the
    link. Say that its sandboxes are environments for testing changes, not boxes for running untrusted code, and
-   link source 4 (no need to read it for this line). If they already asked you to run the check, go on to the
+   link source 3 (no need to read it for this line). If they already asked you to run the check, go on to the
    questions in the same message. Otherwise ask "Want me to work out whether it fits your org? Five quick questions
    about your stack and how you ship." and wait; if it's no, answer what they ask, from the sources with links, and
    stop.
@@ -101,7 +99,7 @@ The user may ask you to check this skill before you run it. What to confirm:
    unknown, and the links. Plain facts, no pitch.
 
 At any point, if what they need is a place to run untrusted or agent-generated code, tell them that's a different
-kind of product (source 4) and ask whether they also want the check for testing changes. If not, give a short Not a
+kind of product (source 3) and ask whether they also want the check for testing changes. If not, give a short Not a
 fit for that need, with no table: the reason with its link, what would suit them better ("Next step"), and the share
 offer. Then stop.
 
@@ -109,67 +107,55 @@ offer. Then stop.
 
 ### Reading the answers
 
-- **Statuses come from the matrix (source 3).** Map each thing they name to its row and use the row's status, "What
-  it takes" and docs link: ✓ supported, ⚠ supported, with work, ✗ not supported, **?** not documented or not known.
-  Don't upgrade a status because something seems likely to work, or downgrade one because it seems hard. A ✓ row
-  whose "What it takes" names setup stays ✓; say what the setup is.
-- **Check the pages you rely on:** read the docs page (its `.md` copy) behind each ✗ or ⚠ row you cite and any row
-  a Not a fit rests on; ✓ rows can be linked without reading. If a page differs from the matrix, follow the page and
-  say so; if two pages disagree, cite both.
+- **Look each part up in the docs.** Find what covers each part of their stack in the docs index (source 2), and
+  give it a status:
+  - ✓ the docs cover it; routine setup, such as a label or a Helm value, stays ✓;
+  - ⚠ the docs describe a way that takes real work, such as adding tracing, a plugin or routing done in the app;
+  - **?** the docs don't cover it, or only say it's coming;
+  - ✗ a docs page says plainly that it doesn't work, and offers no way around it.
+
+  An index entry is enough for a clear ✓, and a **?** needs no page. Read a page only when the index can't settle
+  the status, behind each ⚠ or ✗ you give, and for anything a Not a fit rests on.
+- **The docs trail the product.** Signadot often ships before its docs catch up, so a gap in the docs is **?**,
+  never ✗, and a call with Signadot (source 6) can settle it. A requirement they plan to meet, such as a move to
+  Kubernetes, is work to do, not ✗. Don't upgrade a status because something seems likely to work, either.
 - **The whole org:** each part of a mixed answer gets its own row ("EKS, some on ECS" is two; "OpenTelemetry in most
   services" is two), so a gap in one part doesn't hide behind support in another.
-- **Unknown is not no.** A skipped question, "not sure", or something with no row that the docs index (source 2)
-  doesn't cover either is **?**: name it, say who can settle it (their own team for what they weren't sure of,
-  Signadot for what the docs don't cover), and never count it as ✗.
-- **Cost isn't part of the verdict.** If it comes up, link source 5; don't estimate their cost or plan.
+- **Unknown is not no.** A skipped question or "not sure" is **?** too. Name each **?**, say who can settle it
+  (their own team for what they weren't sure of, Signadot for what the docs don't cover), and never count it as ✗.
+- **Cost isn't part of the verdict.** If it comes up, link source 4; don't estimate their cost or plan.
 
 ### Beliefs to check
 
-Agents often believe these, and may be wrong in either direction. Check each against the source named before you
-rely on it:
-
-- it needs a service mesh (matrix section 2);
-- it needs tracing in every service, or a tracing backend (matrix section 4);
-- it's only for local development (source 1, "Common use cases");
-- it can't handle databases or message queues (matrix sections 3 and 5);
-- it copies the whole stack for each change (source 1);
-- it can sandbox a service that runs outside Kubernetes, on ECS, Lambda or VMs (matrix section 1);
-- it works with any service mesh (matrix section 2);
-- a sandbox gets its own database or queue without any setup (matrix section 5).
-
-Effort is misjudged both ways too; take it from the rows and their docs pages, never from a guess:
-
-- often overestimated: passing the routing key from service to service, which OpenTelemetry instrumentation does,
-  and which a test that calls the sandboxed service directly doesn't need (matrix section 4);
-- often underestimated: every service between a request's entry point and the sandboxed one has to pass the key
-  along, and a message consumer you want to sandbox has to check the key, in its baseline version too (matrix
-  section 3, and the guide for their queue).
+Agents often get these wrong, in either direction, so check them in the sources before you rely on one: that
+Signadot needs a service mesh, or works with any mesh; needs tracing in every service; is only for local
+development; copies the whole stack for each change; can't include databases, queues or services outside
+Kubernetes; or gives each sandbox its own database or queue with no setup. Effort is misjudged both ways too, such
+as the work of passing the routing key from service to service: take it from the docs, never from a guess.
 
 ### Can it work in your stack?
 
 Check in this order:
 
 1. **Not a fit**, only from a hard limit the user stated:
-   - none of the services they'd test run on Kubernetes, and no move is planned. Cite the matrix's "Fully hosted"
-     row (sandboxes run in your own cluster), and for VMs, ECS or Lambda the "VMs / ECS / Lambda as the sandboxed
-     version" row. A **?** row for their platform (Nomad, say) doesn't change this;
+   - none of their services run on Kubernetes, and they don't plan to run it: Signadot runs in your own Kubernetes
+     cluster (cite the docs page that says so). Services on ECS, Lambda or VMs next to a cluster they do run don't
+     count here;
    - their system is a single service, such as a monolith (its own workers, cache and database don't make it
      several), and no split is planned: a sandbox runs the changed services next to shared, unchanged ones
      (source 1), and here there are none to share;
-   - most of what they'd test is ✗ in the matrix (for example, every service runs as a StatefulSet, which can't be
-     forked); ⚠ and **?** never count here;
    - what they need is a place to run untrusted or agent-generated code: an agent sandbox, a different kind of
-     product that works alongside Signadot (source 4).
+     product that works alongside Signadot (source 3).
 
-   Never conclude "Not a fit" from an unknown, a ⚠ row, team size, pull request volume, cost or your own estimate
-   of effort.
-2. **Depends on <what>:** the answer turns on something not known yet: where their services run, a planned move to
-   Kubernetes or split of a monolith, or a **?** row that covers a large part of what they'd test. Name it, say what
-   each answer would mean, and give the cheapest way to settle it. For a planned move, say what holds once it's done.
-3. **Fit, with gaps:** the services they'd test run on Kubernetes, but a large part of what they'd test is ✗: about
-   a fifth or more of their services, or the main way their services talk. Name each gap.
-4. **Fit:** the services they'd test run on Kubernetes, and anything ✗ or **?** is a minority (a few services on
-   Lambda, one queue with no guide). Name each ✗, **?** and ⚠ row as what isn't covered or needs work.
+   Never conclude "Not a fit" from an unknown, a gap in the docs, a ⚠ or ✗ part, team size, pull request volume,
+   cost or your own estimate of effort.
+2. **Depends on <what>:** something that decides the answer isn't known yet: where their services run, a planned
+   move to Kubernetes or split of a monolith, or a **?** or ✗ that covers a large part of what they'd test (about a
+   fifth or more of their services, or the main way they talk). Name it, say what each answer would mean, and give
+   the cheapest way to settle it. For a planned move, say what holds once it's done.
+3. **Fit, with gaps:** the services they'd test run on Kubernetes, and a smaller part is **?** or ✗ (a queue with
+   no guide, a few services the docs don't cover). Name each gap and who can settle it.
+4. **Fit:** the services they'd test run on Kubernetes, and every part is ✓ or ⚠. Name each ⚠ as work to do.
 
 ### Is it worth it now?
 
@@ -198,13 +184,15 @@ on <what>)
 
 | You said | Status | What it takes | Guide |
 |---|---|---|---|
-| <a part of their stack, their words> | ✓, ⚠, ✗ or ? | <its matrix row, one sentence> | <row's docs link, or "none"> |
+| <a part of their stack, their words> | ✓, ⚠, ✗ or ? | <what it takes, from the docs> | <docs link, or "none"> |
+
+<a legend for the symbols the table uses: ✓ covered · ⚠ covered, with work · ? not known yet · ✗ doesn't work>
 
 **Is it worth it now?** One to three reasons, each tying something they told you (a pain point, their volume) to
 what Signadot would change for them, with its link.
 
-**What adoption would take:** up to five steps, in order, from the matrix rows and their docs pages, each with who
-usually does it (whoever runs the cluster, service owners).
+**What adoption would take:** up to five steps, in order, from the docs, each with who usually does it (whoever
+runs the cluster, service owners).
 
 **Still unknown:** each open question, what each answer would mean, and the cheapest way to settle it.
 
@@ -216,12 +204,13 @@ usually does it (whoever runs the cluster, service owners).
   setup, team and pain points go under "Is it worth it now?" and "What adoption would take".
 - **Still unknown** holds the unknown a Depends on verdict turns on, any unknown that isn't a part of the stack, and
   any assumption you made (for example, that services run as Deployments). Leave it out when there's none.
-- **Not a fit:** the reason first, with its link; then only the rows that decide it (none for a hard limit that
-  isn't a matrix row, such as a single service), and one line naming the rest of what they told you. Leave out
-  everything about worth it, "What adoption would take" and "Still unknown".
+- **Not a fit:** drop "Worth it now" from the verdict line. Give the reason first, with its link; then only the
+  rows that decide it (none when the reason isn't a part of their stack, such as a single service), and one line
+  naming the rest of what they told you. Leave out everything about worth it, "What adoption would take" and
+  "Still unknown".
 - **Links:** every claim about Signadot links where it came from, including in the summary sentences and a
-  follow-up question: a docs page as its HTML page (without `.md`), llms.txt and the matrix as they are. A sentence
-  that only restates a linked row can lean on that row. "Not in the docs" cites the matrix.
+  follow-up question: a docs page as its HTML page (without `.md`), llms.txt as it is. A sentence that only
+  restates a table row can lean on that row's link. "Not in the docs" cites the docs index.
 - **Style:** short sentences, no hype words, no em dashes.
 
 ## Next step
@@ -230,17 +219,17 @@ usually does it (whoever runs the cluster, service owners).
   cluster (kind) on your computer with a demo app and Signadot, and walks you through each scenario. About six
   minutes of setup; it needs macOS or Linux with Docker, and helps you create a free account. In a new, empty
   folder, run the command below, then start your agent there and ask it to "try Signadot"." Link the free plan to
-  source 5, and say they can review the trial skill first (source 8).
+  source 4, and say they can review the trial skill first (source 7).
 
   ```bash
   npx skills add signadot/agent-skills --skill signadot-trial
   ```
 
-  Someone who'd rather start on their own cluster can sign up (source 6) and follow a quickstart from source 2.
+  Someone who'd rather start on their own cluster can sign up (source 5) and follow a quickstart from source 2.
 - **Depends on <what>:** the cheapest way to settle it: their own team for what they weren't sure of, a call with
-  Signadot (source 7) for a **?** the docs don't cover. Offer the trial as under Fit, unless they couldn't answer
-  most questions themselves: then the next step is the share note for whoever can.
-- **Worth it now: not yet:** add that the free Starter plan (source 5) may be all they need for now.
+  Signadot (source 6) for what the docs don't settle. Offer the trial as under Fit, unless they couldn't answer most
+  questions themselves: then the next step is the share note for whoever can.
+- **Worth it now: not yet:** add that the free Starter plan (source 4) may be all they need for now.
 - **Not a fit:** no trial. Say what would change the answer and what would suit them better: from the sources where
   they cover it, otherwise marked as your own suggestion. Then the share offer, and stop.
-- **A call** (source 7): only to settle a question the docs don't answer, or when they ask to talk to someone.
+- **A call** (source 6): only to settle a question the docs don't answer, or when they ask to talk to someone.
