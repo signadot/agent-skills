@@ -8,8 +8,8 @@ description: >
   user's files and installs nothing.
 license: Apache-2.0
 compatibility: >
-  Needs a way to read public web pages (a web tool, or curl) on signadot.com and raw.githubusercontent.com. Needs
-  no account, and reads nothing on the user's computer.
+  Needs a way to read public web pages (a web tool, or curl) on signadot.com. Needs no account, and reads nothing on
+  the user's computer.
 metadata:
   version: "2.0.0"
 ---
@@ -25,7 +25,7 @@ would help them, the other sends them into an install that won't work. When the 
 1. What Signadot is: https://www.signadot.com/llms.txt
 2. The docs index (every page has a `.md` copy): https://www.signadot.com/docs/llms.txt
 3. The compatibility matrix, one row per part of a stack, each with a status and the docs page it comes from:
-   https://raw.githubusercontent.com/signadot/agent-skills/main/skills/signadot-trial/assets/fit/compatibility.md
+   https://www.signadot.com/skills/signadot-trial/assets/fit/compatibility.md
 4. The two meanings of "sandbox": https://www.signadot.com/kubernetes-sandbox/
 5. Pricing, including the free Starter plan: https://www.signadot.com/pricing/
 6. Sign up: https://www.signadot.com/signup/
