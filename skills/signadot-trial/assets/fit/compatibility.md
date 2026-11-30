@@ -32,7 +32,7 @@ Every row cites a published docs page. Status values mean:
 | Forking a StatefulSet, DaemonSet, Job or CronJob | not supported | `forkOf.kind` accepts only `Deployment` or `Rollout`. | https://www.signadot.com/docs/reference/sandboxes/spec |
 | Fully hosted, with no cluster of your own | not supported | The FAQ says no: the control plane is hosted, but sandboxes run in your cluster. | https://www.signadot.com/docs/concepts/faq |
 | VMs / ECS / Lambda as dependencies of a sandbox | supported, with work | Write a resource plugin that creates and deletes the workload and passes its address to the fork. | https://www.signadot.com/docs/concepts/resources |
-| VMs / ECS / Lambda as the sandboxed version of a service | not supported | Routing covers only in-cluster forks and local workloads, so your own gateway or proxy has to route keyed traffic (on the roadmap). | https://www.signadot.com/docs/concepts/resources |
+| VMs / ECS / Lambda as the sandboxed version of a service | supported, with work | Signadot's routing reaches only forks in the cluster and local workloads, so routing to these happens in the app layer: something in front of the baseline service (your API gateway, a proxy or the calling app) reads the routing key and sends keyed requests to the external workload, and you track which key maps to which address. First-class routing is on the roadmap. | https://www.signadot.com/docs/concepts/resources |
 | Forks in another cluster (multi-cluster routing) | not supported | Listed on the roadmap as not yet available. | https://www.signadot.com/docs/concepts/resources |
 | Docker Compose / Nomad / Cloud Run (no Kubernetes) | not documented | Not mentioned in the docs. | — |
 
@@ -186,7 +186,7 @@ Every row cites a published docs page. Status values mean:
 | IdP-initiated SSO | not supported | Logins must start at app.signadot.com. | https://www.signadot.com/docs/guides/admin/sso |
 | Playwright report directory upload in Jobs | not supported | Compress the report directory into a single artifact. | https://www.signadot.com/docs/guides/testing-frameworks/playwright-integration |
 
-(These limitations are also listed in sections 1, 2, 6 and 7: forking only Deployments and Rollouts, no fully hosted option, no routing to VMs, ECS or Lambda, no native Windows CLI, a rate-limited `ControlPlaneProxy`, Plans in alpha and unavailable on Playground clusters, and the operator support window.)
+(These limitations are also listed in sections 1, 2, 6 and 7: forking only Deployments and Rollouts, no fully hosted option, no built-in routing to VMs, ECS or Lambda, no native Windows CLI, a rate-limited `ControlPlaneProxy`, Plans in alpha and unavailable on Playground clusters, and the operator support window.)
 
 ## Gaps / unclear
 
