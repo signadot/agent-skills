@@ -21,19 +21,25 @@ The page's four sections come from these (`references/finish/report.md`, "Writin
 
 About 4 minutes. No extra memory beyond a short-lived runner pod. Changes two org settings (below).
 
+Disk: the plan runner keeps the Playwright image it pulled (about 3 GB) and an unpacked copy of it for every run
+(about 3 GB each) until its pod restarts. The three runs need about 12 GB free on the kind node, and each retry
+about 3 GB more. On a kind cluster, check before the first run: `docker exec signadot-trial-control-plane df -h /`
+(the `Avail` column; on an existing kind cluster, `<its name>-control-plane`). On another local cluster, skip the
+check and watch for "no space left on device". With too little, restart the runner pod between runs
+(troubleshooting.md, "no space left on device"), or ask the user to free space in Docker.
+
 ## Before you start
 
 Plans need two org settings that only an org admin can change, in the dashboard. The message before more scenarios
-lists them, and its OK is the yes; if no OK covered them, ask first. Then change them in a browser you drive (signed
-in to the trial org), or give the user these steps:
+lists them, and its OK is the yes; if no OK covered them, ask first. Where they are in the dashboard is in the Plans
+guide's "Before you start" section: https://www.signadot.com/docs/guides/use-cases/run-tests-with-plans.md. Read it
+for the current path, then change them in a browser you drive (signed in to the trial org), or give the user its
+steps with the trial's values:
 
-1. **A plan runner on the trial cluster:** https://app.signadot.com → Platform → Managed Runners → click
-   `<cluster>` → under Plan Runners, press + once (it saves at once and shows "Provisioning"). Done when the cluster's
-   row shows "1/1 runner ready", usually within a minute.
-2. **Allow the Playwright image:** on the same page, open Settings → Plan Runner Actions → Configure → under
-   `run-container`, expand Allowed images. If `mcr.microsoft.com/playwright:*` is already listed, change nothing;
-   otherwise type it and press **Add**. Add saves it straight away; Apply stays greyed out because nothing is left to
-   save, so tell the user that's expected. If the dashboard rejects the wildcard, add the exact image the Plan uses,
+1. **A plan runner on the trial cluster:** Plan Runners at 1 for `<cluster>` on the Managed Runners page. Done when
+   the cluster's row shows "1/1 runner ready", usually within a minute.
+2. **The Playwright image in `run-container`'s allowed images:** `mcr.microsoft.com/playwright:*`; change nothing if
+   it's already listed. If the dashboard rejects the wildcard, add the exact image the Plan uses,
    `mcr.microsoft.com/playwright:v1.45.1-jammy`.
 
 On Linux, if preflight shows `apparmor_userns: restricted` (Ubuntu 23.10 or newer), plan steps fail at start with
@@ -100,13 +106,14 @@ For each one:
 Done when:
 - the run against `driver-plates<suffix>` is `completed` with exit code `0`;
 - the run against `broken-route<suffix>` is `failed`, and its log shows the test "check route resolve routes"
-  failing: the ride never gets past "Resolving routes". The other test still passes;
+  failing: the ride never gets past "Resolving routes". "check driver series" may fail too, since driver waits for
+  route;
 - the run against `local-route<suffix>` is `completed` with exit code `0`, and `$T/logs/route-local.log` shows the
   in-cluster test's requests (`Finding route`) reaching the process on this computer.
 
 A failed run may have no `exit_code` output (`get-output` says "output not found"); its Phase and the test log carry
-the proof. If a run is `failed` but its exit code is `0`, the tests passed and only uploading the report failed (its error says
-"artifact upload failed"); run it again.
+the proof. If a run is `failed` but its exit code is `0`, run it again
+(https://www.signadot.com/docs/guides/troubleshooting#failed-with-exit-code-0).
 
 For the page's diagram: `plan(runner) → frontend → … → route(broken-route<suffix>) ✗` next to `plan(runner) → frontend →
 … → driver(driver-plates<suffix>) ✓`.

@@ -42,10 +42,13 @@ Before the closing message:
 1. **All at once** (`pace: all`): the summary from SKILL.md, "After each scenario": one line per scenario with what
    it proved and its preview link, then one line: "More is on the menu (a database per sandbox, message queues,
    automated tests, service meshes): say "show the menu" any time." Don't list the menu here.
-2. **The fit page:** if they answered the stack questions (`answers-*` lines under Run), write and open it
-   (`references/finish/fit.md`), and give its three-line summary in chat. If they didn't, offer once: "Want a page on
-   whether Signadot fits your stack? Five quick questions." On a yes, ask them (`references/setup/customize.md` §2),
-   then write it. On a no, the overview keeps the fit checklist.
+2. **A fit check for their stack,** offered once, in one line: "Want to know whether Signadot fits your whole org's
+   stack? The `signadot-fit` skill asks five questions and answers from the docs, with sources." On a yes, follow
+   that skill if your agent has it installed; otherwise give them the line that starts it, for them to send you:
+   `Read https://www.signadot.com/skills/signadot-fit/SKILL.md and run it.`, or the install command,
+   `npx skills add signadot/agent-skills --skill signadot-fit`. Leave the verdict to that skill. They've just run the
+   trial, so skip that skill's summary of Signadot and its offer of the trial; when its verdict is sent, come back
+   here: step 3, then the closing message.
 3. In the same message as step 1 or 2 (not a turn of its own), ask: "Is there anything else you'd like to know
    about Signadot? For example how it would work on your stack, what
    it costs, or how it compares with other tools." Answer each question as `references/finish/questions.md` says:
@@ -71,9 +74,7 @@ cluster and the operator; each service passes the routing key along, which OpenT
 Everything here stays running so you can explore. When you're done, ask me to tear down the Signadot trial.
 ```
 
-Keep the "Next" paragraph as it is; if they answered the stack questions, add one clause from the fit page's
-biggest piece of work ("for you, mostly adding OpenTelemetry to the services that don't have it yet"). Set
-`finished:` under Run when you send it.
+Keep the "Next" paragraph as it is. Set `finished:` under Run when you send it.
 
 If the user stopped early, say how many of the chosen scenarios ran and that "continue the trial" runs the rest.
 Then stop. Run `references/finish/teardown.md` only when the user asks.

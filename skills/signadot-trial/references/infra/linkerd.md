@@ -7,9 +7,8 @@ Needs `openssl` for the mesh's certificates. The operator can't work with Linker
 
 ## What it shows
 
-Signadot routing in a cluster that runs Linkerd. Linkerd keeps doing what it does (mTLS, retries, metrics), and
-Signadot's DevMesh sidecar, running next to the Linkerd proxy in each pod, routes requests that carry a routing key
-to their sandbox. As without a mesh, it routes at the destination: the sidecar in the called service's pod decides.
+Signadot routing next to Linkerd: Linkerd keeps its mTLS and metrics, and Signadot's sidecar, beside the Linkerd
+proxy in the called service's pod, routes requests by key. How it works: the Linkerd guide (Docs).
 
 ## Install before HotROD
 

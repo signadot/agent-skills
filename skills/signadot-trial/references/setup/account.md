@@ -7,9 +7,6 @@ which applies (SKILL.md, "The plan"): **1. Create a new account** or **2. I alre
 `account: new` or `account: existing`. If the reply didn't say, ask that one question now, with both options, and
 end your turn.
 
-If they said "customize", add the five stack questions after this step's message
-(`references/setup/customize.md` §1).
-
 ### Option 1: create a new account
 
 **If you can drive a browser the user can see and type into,** ask for the organization name and their first and

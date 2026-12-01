@@ -20,12 +20,10 @@ The page's four sections come from these (`references/finish/report.md`, "Writin
 - **Routing:** the key comes with the order: a `baggage` header on the request to the publisher (OpenTelemetry
   copies it into the message's headers), or on a message published from the management UI. No sidecar routes
   messages: both consumers get every order, and each reads the key. The sandbox's consumer processes only orders
-  with its sandbox's key; the baseline consumer processes everything else (no key, or a key no consumer sandbox
-  claims) and skips the sandbox's. Every 10 seconds each consumer asks Signadot's route server which keys belong to
-  sandboxes of the consumer. Both acknowledge every message, processed or skipped, so nothing piles up.
-- **Two kinds of routing key** (say so on the page; the management UI shows the other one): RabbitMQ's own routing
-  key is what the exchange matches against bindings, always `orders` here, and `#` matches it. Signadot's routing
-  key identifies a sandbox and travels as `sd-routing-key` in the OpenTelemetry `baggage` header.
+  with its sandbox's key; the baseline consumer processes everything else and skips the sandbox's. The pattern, and
+  the code behind it, is in the tutorial (Docs).
+- **Two kinds of routing key** (say so on the page, in one sentence; the management UI shows RabbitMQ's): RabbitMQ's
+  routing key here is always `orders`, what the exchange matches; Signadot's is `sd-routing-key` in `baggage`.
 
 ## Costs
 
@@ -44,7 +42,8 @@ memory. Namespace `rabbitmq-demo`.
 
 ## Set up
 
-Start this as soon as the cluster is up, so the images pull while you do the basics.
+Start this as soon as RabbitMQ is picked (right after HotROD if the first request named it), so the images pull
+while earlier scenarios run.
 
 ```bash
 cd "$T/examples/rabbitmq-signadot-demo"

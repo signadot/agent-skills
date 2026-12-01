@@ -25,15 +25,8 @@ cli_path: /Users/me/project/.signadot-trial/bin/signadot
 cli_on_path: no
 versions: cli 1.9.1, operator 1.4.0, kind v0.33.0
 selection: isolated-change, multi-service-preview, local-development, sandbox-database, kafka
-path: customized
 pace: step
 account: new
-answers-runs: EKS with Istio; a few services on ECS
-answers-messaging: HTTP, gRPC, Kafka, SQS
-answers-tracing: OpenTelemetry in some services
-answers-testing: shared staging cluster; shared Postgres with seeded data
-answers-pains: waiting for staging, flaky end-to-end tests
-answers-mesh: istio
 started: 2026-11-15T10:02:11Z
 finished:
 

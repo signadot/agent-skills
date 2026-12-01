@@ -46,6 +46,20 @@ before this.
 In every page, escape `<`, `>` and `&` in anything copied from command output, and leave no `FILL:` comment or
 template block behind.
 
+## Dashboard links
+
+Point the user at the dashboard as things appear, so they see the product and not only the demo. Link the specific
+page in the result message, never only the bare domain:
+
+| What | Page | When |
+|---|---|---|
+| The cluster | `https://app.signadot.com/cluster/<cluster>` | once the operator is connected: open it once in the user's browser (as for report pages; `references/setup/cluster.md` §3), and link it in chat |
+| A sandbox | the "Dashboard page:" line `sd sandbox apply` prints, or `https://app.signadot.com/sandbox/name/<name>` | in its scenario's result |
+| A route group | `https://app.signadot.com/routegroups/<name>` | in the two-service scenario's result |
+| A job | `https://app.signadot.com/testing/jobs/<job name>` | in the automated tests' result |
+
+Open only the cluster page; the rest are links, since every scenario already opens its report page.
+
 ## Writing a scenario page
 
 Write for someone who is new to Signadot and didn't watch the run. Be brief: a sentence or two, then the picture,
@@ -80,7 +94,8 @@ addresses, replace them. Link docs pages as HTML (drop `.md`).
 - **headline:** one or two sentences that say what was proven, with the proving values.
 - **app:** one or two sentences on what the app does, its diagram, and a numbered list of the steps a request
   takes, matching the diagram's numbers. For HotROD, the template's example as it is, with the scenario's changed
-  services drawn as `box changed` and tagged "changed in this scenario" (several: tag each). For another demo app
+  services drawn as `box changed` and tagged "changed in this scenario" (several: tag each), and a link to the
+  HotROD page, https://www.signadot.com/docs/tutorials/quickstart/hotrod, after the steps. For another demo app
   (Temporal, RabbitMQ, Redis Streams), draw its parts in the same style from the scenario file's "The demo app":
   services as `box`, queues, topics and streams as `bus`, databases as `store`, numbered `circle.n` steps on the
   arrows, and the UI that shows the scenario best as a box too. Keep every label inside the picture (end-anchor a
@@ -167,7 +182,7 @@ The template's diagram is the finished one for isolated-change. Keep its layout 
 | local-development | route, as `box local`, "on your computer" | the sidecar in the normal route's pod forwards calls with the key through Signadot's connection to the process on the user's computer |
 | sandbox-database | location, with its own database (a `store` inside the outline) | the sidecar in the normal location's pod; the resource plugin created the database with the sandbox and removes it with it |
 | kafka | driver | no router: both messages go into the one topic; each driver reads the key on every message and processes only its own |
-| temporal, rabbitmq, redis-streams | the worker or consumer | no router: each worker or consumer reads the key on every task, message or entry and handles only its own (from the file's "What Signadot does") |
+| temporal, rabbitmq, redis-streams | the worker or consumer | no router: each worker or consumer reads the key on every task, message or entry and handles only its own (from the "Routing" part of the file's "What it shows") |
 | jobs | driver (the Job tests the driver sandbox) | the job runner sets the sandbox's key on the test traffic (first card); then as in multi-service-preview |
 | plans | the driver sandbox and broken-route, the broken one's result marked failed | the plan runner sets the key of the sandbox it's given (first card); then the sidecars, as in isolated-change |
 | istio, istio-ambient, linkerd | route | Istio: the Envoy sidecar in driver's pod, the caller (source side); ambient: the waypoint in front of route; Linkerd: Signadot's sidecar in the normal route's pod, next to Linkerd's proxy (destination side) |
@@ -235,8 +250,8 @@ Read a link with `"$T/bin/sd" sandbox get <name> -o json | grep -oE '"url": *"ht
 
 ## The overview page
 
-Keep it short, so the trial reads as simple: what the trial did, whether Signadot is a good fit, the list of
-scenarios, the demo app's links, and how to look at the cluster. The detail is on the scenario pages; teardown and
+Keep it short, so the trial reads as simple: what the trial did, the list of scenarios, the demo app's links, and
+how to look at the cluster. The detail is on the scenario pages; teardown and
 next steps are for the agent to offer in chat, not for this page.
 
 - **title:** e.g. "Your Signadot trial: 3 scenarios proven, 1 to go", or "…: 3 of 3 scenarios proven" when nothing
@@ -249,11 +264,6 @@ next steps are for the agent to offer in chat, not for this page.
   Temporal; two changes previewed through one link; a laptop process in the cluster's traffic; a database per
   sandbox; tests run against a sandbox and caught a regression). Facts from the trial log, not claims: no sales
   lines, nothing about speed or cost the trial didn't measure.
-- **fit** ("Is Signadot a good fit?"), right under the header:
-  - **Once `fit.html` exists** (`references/finish/fit.md`, only when they answered the stack questions): the first version, with the verdict
-    word and class from the trial log's `## Fit` (`verdict:`), its two-sentence summary, and the button to
-    `fit.html`.
-  - **Otherwise:** the second version, the fit checklist, as it is.
 - **scenarios:** one `ROW` per scenario that ran or is to go, in run order, linking its page, with a one-sentence
   result and its time; one that hasn't run yet gets the `next` pill and no link. Then the `MORE` line while
   something on the menu hasn't been tried.
