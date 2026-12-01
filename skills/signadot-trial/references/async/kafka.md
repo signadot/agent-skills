@@ -12,11 +12,11 @@ The page's four sections come from these (`references/finish/report.md`, "Writin
 - **The change:** driver gives every driver's licence plate an `SD-` prefix (a prebuilt image; in a team, the image
   CI builds from the pull request).
 - **The sandbox:** `driver-plates<suffix>`, a copy of driver (from the two-service scenario, or created here). Also
-  created: nothing in Kafka. The copy reads the same topic in its own consumer group (the normal group's name plus
-  `-<routing key>`), so it gets a copy of every message.
+  created: nothing in Kafka. The copy reads the same topic in its own consumer group, so it gets a copy of every
+  message.
 - **Routing:** the sandbox's link adds its key; OpenTelemetry carries it from frontend into the Kafka message's
-  headers. No sidecar routes messages: each driver reads the key on every message, the copy processes only
-  messages with its sandbox's key, and the normal driver skips those.
+  headers. No sidecar routes messages: the copy processes only messages with its sandbox's key, and the normal
+  driver skips those. The pattern is in the Kafka guide (Docs).
 
 ## Costs
 

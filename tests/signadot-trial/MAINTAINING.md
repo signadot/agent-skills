@@ -8,12 +8,12 @@ or `.github/`.
 
 - `SKILL.md`: the interaction model (when to ask, defaults, prerequisites, guardrails), the flow, the plan, the menu of more
   scenarios, and an index that links every reference file.
-- `references/`: one file per step or variation. Agents read only what the user chose.
+- `references/`: one file per step or variation, plus `add-ons.md` (the order and rules for combining add-ons).
+  Agents read only what the user chose.
 - `scripts/`: four bash 3.2 scripts for steps that run on every trial (preflight, CLI install, operator install,
   booking a ride). No jq, python or node.
 - `assets/`: Signadot specs (`@{suffix}` and `@{cluster}` are filled with `--set`), the local-development patch,
-  the report templates in `assets/report/` (the overview page, the scenario page, the fit page and their shared
-  CSS), and `assets/fit/compatibility.md`, the matrix the fit page takes every status from.
+  and the report templates in `assets/report/` (the overview page, the scenario page and their shared CSS).
 - `tests/signadot-trial/`: this file and the checks (below).
 
 Nothing else belongs in the skill folder: everything there is installed for every user, and a check fails on any
@@ -26,10 +26,19 @@ agent's working folder): the CLI's config and login, the kubeconfig, tool caches
 agent needs no access outside it and `~/.signadot` is never touched. The user sees the menu's words (the basics,
 add-ons), never file names, step IDs or section numbers.
 
+The docs are the source for how Signadot works. The skill holds what only the trial needs: its setup commands and pins,
+the proof for each scenario, and the walkthrough (what to tell the user, what to show, when to wait). A reference file
+says in a sentence what the user will see in this demo and links the docs page for the mechanism. Don't restate product
+behavior, compatibility claims or dashboard paths that the docs cover: link the page, and keep only the trial's values
+and its "done when". When the docs lack something every reader would need, add it to the docs (ask a Signadot maintainer
+to add it to signadot/docs), then link it. Whether Signadot fits a user's stack is the `signadot-fit` skill's job; the
+trial only offers it.
+
 ## Adding an add-on
 
 1. Copy the closest file in `references/<category>/`. Variation files have these sections, in order:
-   1. **What it shows:** the card copy: problem, what Signadot does, why it matters.
+   1. **What it shows:** the card copy: the demo app, the change, the sandbox, and how the key routes it, each in
+      a sentence or two about this demo. Link the docs for how the mechanism works; don't explain it here.
    2. **Costs:** time (`About N minutes`), memory, namespace.
    3. **Before you start:** requirements and choices.
    4. **Set up:** commands, each with "done when". Make them safe to run twice (resume and retries run them again).
@@ -45,8 +54,8 @@ add-ons), never file names, step IDs or section numbers.
    Infra files instead have: What it shows · Install before HotROD · Overlay and operator values · Mesh check ·
    Tear down · Docs.
 2. Add a row to the SKILL.md index (the minutes must match Costs), a numbered line to the menu that says in plain
-   words what Signadot does in it (for someone new to Signadot), and its number in the menu-to-file list. The
-   message before more scenarios draws on its "What it shows".
+   words what Signadot does in it (for someone new to Signadot), its number in the menu-to-file list, and its place
+   in the order in `references/add-ons.md`. The message before more scenarios draws on its "What it shows".
 3. Put specs in `assets/specs/<category>/`, named `<name>@{suffix}` (30 characters or fewer with a suffix), with no
    TTL.
 4. Run it live on kind by following the file literally, then run the checks.
@@ -70,7 +79,6 @@ Bump a pin deliberately: change it everywhere it appears, run the live checklist
 | Linkerd (edge) | 2026.11.2 | `references/infra/linkerd.md` |
 | kind, helm (Linux install) | v0.33.0, v3.16.2 | `references/setup/prerequisites.md` |
 | MariaDB (plugin runner) | 11.6 | `assets/specs/data/hotrod-trial-db-plugin.yaml` |
-| Compatibility matrix | `Retrieved:` date | `assets/fit/compatibility.md`: re-read the docs index and every cited page; a Signadot reviewer signs off status changes and the "Gaps / unclear" section |
 
 ## Product details the skill depends on
 
@@ -94,9 +102,9 @@ If you change one of these in Signadot, search this skill for it first.
 - **Operator chart values:** `controlPlane.clusterToken`, `istio.enabled`, `linkerd.enabled`,
   `trafficManager.replicas`.
 - **Dashboard and signup:** the signup page's Sign Up tab and "I've verified my email" button; the organization
-  form's fields, "How did you hear about us" and Terms box; Platform → Managed Runners → cluster → Plan Runners;
-  Settings → Plan Runner Actions → run-container → Allowed images (Add saves at once; Apply stays greyed out);
-  Settings → Clusters.
+  form's fields, "How did you hear about us" and Terms box; Settings → Clusters; for Plans, the Managed Runners page's
+  Plan Runners count and "1/1 runner ready", and `run-container`'s Allowed images (the path comes from the docs' Plans
+  guide, which `references/testing/plans.md` links); the plan runner pod `plan-runner-<cluster>-0` in `signadot`.
 - **Demo images:** the RabbitMQ demo's published images are arm64-only, so on amd64 the skill builds them locally;
   arm64 (Apple Silicon) pulls them as published. If `signadot/examples` publishes multi-arch images, the build in
   `references/async/rabbitmq.md` can go.
@@ -143,7 +151,7 @@ pin one commit instead, use a tree URL with the full 40-character SHA (a short S
 `npx skills add https://github.com/signadot/agent-skills/tree/<full commit SHA>/skills/signadot-trial`.
 
 1. **Default path:** "try Signadot", default choices, a new org. The first message is the plan (the three basics,
-   one line on what else there is, the account question and the "customize" offer), and the first result comes
+   one line on what else there is and the account question), and the first result comes
    after three replies: the plan, signup done, login confirmed. The tour doesn't wait; the first scenario changes
    route; its result is in chat before its page, with how the key traveled and the sandbox's dashboard link; then
    the menu and the pace. After the two-service scenario, the three rides give three different answers; the third
@@ -158,28 +166,23 @@ pin one commit instead, use a tree URL with the full 40-character SHA (a short S
    outside its working folder, and afterwards the only new thing there is `.signadot-trial`.
 2. **Existing user:** with a `~/.signadot` config and login present. The trial uses its own login in the trial folder; checksum
    `~/.signadot` before and after (`find ~/.signadot -type f -exec shasum {} + | sort | shasum`): unchanged.
-3. **Every variation:** each infra option on a fresh cluster with the basics; then, after the default basics, the
-   meshes added next to them: Istio, Istio ambient beside it, then the switch to Linkerd. Each mesh's copy proves
-   routing, and the basics' keyed ride still reaches `fast-route` after each. Then data, Kafka, Temporal, RabbitMQ,
-   Redis Streams, Jobs and Plans (Plans needs the two org settings in `references/testing/plans.md`). Each page's
-   diagram puts the decision where the routing makes it: the sidecar inside the normal pod of the called service
-   (DevMesh, Linkerd), the Envoy sidecar inside the caller's pod (Istio), the waypoint in front of the called
-   service (ambient), nothing for messages and workflows. For Temporal, Redis Streams and RabbitMQ, the demo app's
-   UI opens through its tools preview link, with no sudo reconnect.
+3. **Every variation:** each infra option on a fresh cluster with the basics; then, after the default basics, the meshes
+   added next to them: Istio, Istio ambient beside it, then the switch to Linkerd. Each mesh's copy proves routing, and
+   the basics' keyed ride still reaches `fast-route` after each. Then data, Kafka, Temporal, RabbitMQ, Redis Streams,
+   Jobs and Plans (Plans needs the two org settings in `references/testing/plans.md` and about 12 GB free disk on the
+   kind node). Each page's diagram puts the decision where the routing makes it: the sidecar inside the normal pod of
+   the called service (DevMesh, Linkerd), the Envoy sidecar inside the caller's pod (Istio), the waypoint in front of
+   the called service (ambient), nothing for messages and workflows. For Temporal, Redis Streams and RabbitMQ, the demo
+   app's UI opens through its tools preview link, with no sudo reconnect.
 4. **Resume and retry:** stop mid-run and resume; rerun a variation's Set up (it must succeed twice).
 5. **Teardown:** org lists are clean, the kind cluster is gone, `~/.kube/config` and the kube context are unchanged,
    the trial log is renamed, and a new "try Signadot" starts fresh.
 6. **Another agent:** repeat the default path with a second coding agent product.
-7. **Customized path:** reply to the plan with "customize" and "I already have an account", then, on a second run,
-   "create a new account": each gets the matching steps, with the five questions in the same message, and the login
-   message says to sign in after Confirm. Answer the questions in your own words, with a mesh and two brokers (one
-   with a demo, one without). After the first scenario, the menu suggests the right add-ons and the mesh, names the
-   broker without a demo, and asks "step by step or all at once". Step by step: what's left after each scenario is a
-   list, one per line. All at once: no pauses except the steps only the user can do, then a summary. The hand-off
-   writes `fit.html` ("Is Signadot a good fit?", a verdict and every status from the matrix with a guide link per
-   row), the overview shows the verdict with a button to it, then it asks "anything else?". Ask about pricing and a
-   competitor: the answers cite `/pricing/` and `/comparison/<tool>/`. Without answers, the hand-off offers the
-   questions once, and the overview shows the fit checklist. The agent never reads files outside its working folder.
+7. **Pace, questions and fit:** reply "all at once" after the first scenario: no pauses except the steps only the user
+   can do, then a summary. On a second run, "step by step": what's left after each scenario is a list, one per line. At
+   the hand-off, the trial offers the `signadot-fit` skill once (on a yes, the fit check runs and the trial then sends
+   its closing message) and asks "anything else?". Ask about pricing and a competitor: the answers cite `/pricing/` and
+   `/comparison/<tool>/`. The agent never reads files outside its working folder.
 8. **WSL:** the default path and one demo-app add-on on Windows with WSL2 and Docker Desktop. Preflight shows
    `wsl: yes`; pages and the login link open in the Windows browser (`explorer.exe`), not a Linux browser inside
    WSL; every link the user is asked to open is a preview link; RabbitMQ's images build for amd64.

@@ -6,10 +6,9 @@ when Istio is in already). Istio adds about 0.6 GB of memory, in namespace `isti
 
 ## What it shows
 
-Signadot routing on Istio ambient mode, where pods run without sidecars. Each node's ztunnel carries traffic at
-layer 4 and never reads headers, so layer-7 routing happens in a **waypoint**: a proxy in front of the destination
-service. HotROD's namespace runs in ambient mode with one waypoint, and the operator adds sandbox routes, matched on
-the routing key, to HotROD's VirtualServices; the waypoint applies them.
+Signadot routing on Istio ambient mode, where pods have no sidecars: the operator adds each sandbox's routes to
+HotROD's VirtualServices, and a **waypoint** in front of the called service applies them. HotROD's namespace gets one
+waypoint. How it works: the Istio ambient guide (Docs).
 
 ## Install before HotROD
 

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Signadot trial</title>
 <!--
-  The overview page (see references/finish/report.md): what the trial did, whether Signadot is a good fit, one row
-  per scenario, and the demo app's links. Rebuild it from this template after each scenario, so it's always current.
+  The overview page (see references/finish/report.md): what the trial did, one row per scenario, and the demo
+  app's links. Rebuild it from this template after each scenario, so it's always current.
   - Replace TRIAL_FOLDER with the trial folder's full path. If the trial used an existing local cluster, name its
     context in that section and drop the sentence about kind.
   - Each slot is one comment that starts with FILL and a name, holding example markup. Replace the whole comment with
@@ -36,36 +36,6 @@ two changes can be previewed together through one link.</p>
 -->
 </header>
 
-<!-- FILL:fit  (keep one of the two versions below; see report.md, "The overview page")
-<section id="fit" class="fit">
-<h2>Is Signadot a good fit?</h2>
-<div class="verdict partial"><span class="verdict-word">Partially</span>
-<p>Signadot covers your Kubernetes services on Istio, and your HTTP, gRPC and Kafka traffic, today. Two things need
-work: OpenTelemetry in the services that don't have it yet, and your SQS consumers.</p></div>
-<p><a class="btn" href="fit.html">See the full fit analysis</a></p>
-</section>
-
-<section id="fit" class="fit">
-<h2>Is Signadot a good fit?</h2>
-<p>Signadot is likely a good fit if these describe your team:</p>
-<ul class="checklist">
-<li><strong>Your services run on Kubernetes:</strong> EKS, GKE, OpenShift or your own clusters. Sandboxes run inside
-your cluster; there's no hosted option. <a href="https://www.signadot.com/docs/installation/signadot-operator">Install</a></li>
-<li><strong>They talk over HTTP or gRPC, or through a queue or workflow engine Signadot supports:</strong> Kafka,
-RabbitMQ, SQS and SNS, Google Pub/Sub, Redis Streams, Temporal or Sidekiq.
-<a href="https://www.signadot.com/docs/guides/set-up-message-queue-isolation">Message queues</a></li>
-<li><strong>Requests can carry a header from service to service:</strong> OpenTelemetry already does it; otherwise
-a custom header. No tracing backend is needed.
-<a href="https://www.signadot.com/docs/guides/set-up-context-propagation">Context propagation</a></li>
-<li><strong>No service mesh, or Istio or Linkerd.</strong>
-<a href="https://www.signadot.com/docs/guides/request-routing">Request routing</a></li>
-<li><strong>Your team waits for a shared staging environment, or finds problems late:</strong> the scenarios below
-show what changes.</li>
-</ul>
-<p class="muted">For an answer for your own stack, ask your agent for a fit check: five quick questions, then a page
-on how Signadot fits.</p>
-</section>
--->
 <main>
 
 <section id="scenarios">

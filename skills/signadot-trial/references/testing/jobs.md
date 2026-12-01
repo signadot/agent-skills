@@ -30,7 +30,8 @@ memory. Namespace `signadot-tests`.
 
 ## Set up
 
-SKILL.md's flow starts this right after the operator is installed, so the image pulls during the basics:
+Start this in the background as soon as automated tests are picked (SKILL.md, "After the first scenario"), so the
+image pulls during the basics:
 
 ```bash
 "$T/bin/kc" create namespace signadot-tests --dry-run=client -o yaml | "$T/bin/kc" apply -f -
@@ -50,7 +51,8 @@ grep -E 'queued|passed|failed' "$T/logs/job.log"
 ```
 
 The first line of the log names the job (`hotrod-playwright-e2e-…`). `--attach` streams the run; if the log shows
-"The execution has been restarted", the stream reconnected and replayed the output, which is harmless.
+"The execution has been restarted", `job get` (below) shows the final status; what the message means:
+https://www.signadot.com/docs/guides/troubleshooting#job-execution-restarted.
 
 ## Prove it
 
@@ -58,7 +60,7 @@ A green run alone doesn't prove the sandbox was tested, because the suite's asse
 proof is in the recorded traces: the plates the browser saw.
 
 ```bash
-"$T/bin/sd" job get <job name>          # Status: Succeeded; the artifacts list can take a few seconds to fill in
+"$T/bin/sd" job get <job name>          # Status: Succeeded, and the artifacts
 mkdir -p "$T/artifacts/job" && cd "$T/artifacts/job"
 "$T/bin/sd" artifact download --job <job name> hotrod/playwright-report.tar.gz -o report.tar.gz
 tar -xzf report.tar.gz

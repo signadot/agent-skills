@@ -12,7 +12,7 @@ compatibility: >
   Installs kubectl, kind, helm and git with the user's consent. No sudo by default. Keeps its files in a
   .signadot-trial folder inside the agent's working folder.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   verified: "2026-11-15 with Signadot CLI 1.9.1 and operator 1.4.0"
 ---
 
@@ -55,23 +55,20 @@ place the explanation lives. Between those moments, work and show short progress
 don't ask. Talk to the user at these moments:
 
 1. **The plan,** right after preflight (below): the three basics, explained simply, one line on what else there is
-   to try, what gets set up, whether they have a Signadot account, and an optional offer to tailor the trial to
-   their stack. One reply covers the OK, the account and "customize".
+   to try, what gets set up, and whether they have a Signadot account. One reply covers the OK and the account.
 2. **Steps only the user can do,** when you reach them: the account and the browser steps
    ([references/setup/account.md](references/setup/account.md)), ticking the Terms box (or an explicit "tick it for
-   me"), confirming the CLI login code and signing in if you can't drive a browser, the org settings automated
-   tests need, and the sudo prompt if they chose the privileged connection, or when a page's main link is a cluster
-   address ([references/finish/report.md](references/finish/report.md), "After each scenario"). If they said
-   "customize", the five stack questions go in the same message as the account step
-   ([references/setup/customize.md](references/setup/customize.md)), so they answer while the cluster builds. These
-   pause the trial at either pace. Say exactly what to do, where, and what happens next. Whenever something waits on
-   a browser (signup, the CLI login, org settings), give the full link in chat, and for the CLI login the code too,
-   even when you'll do it yourself. When the user has to act, end your turn and wait for their reply: never wait or
-   poll silently, since some agents show messages only when the turn ends.
+   me"), confirming the CLI login code and signing in if you can't drive a browser, the org settings automated tests
+   need (unless you drive a browser signed in to the org), and the sudo prompt if they chose the privileged connection,
+   or when a page's main link is a cluster address ([references/finish/report.md](references/finish/report.md), "After
+   each scenario"). These pause the trial at either pace. Say exactly what to do, where, and what happens next. Whenever
+   something waits on a browser (signup, the CLI login, org settings), give the full link in chat, and for the CLI login
+   the code too, even when you'll do it yourself. When the user has to act, end your turn and wait for their reply:
+   never wait or poll silently, since some agents show messages only when the turn ends.
 3. **The baseline tour,** once setup is done (see "The baseline tour"): the baseline link, what's running and how a
    ride flows. No question: go straight on to the first scenario, which always changes route.
 4. **After the first scenario:** its result, then the menu and the pace ("After the first scenario"): the other
-   basics, the add-ons and meshes (or the ones that fit their stack), and **step by step** (you pause after each
+   basics, the add-ons and meshes, and **step by step** (you pause after each
    scenario) or **all at once** (you run everything they picked, and they review the results at the end). Record
    `pace: step` or `pace: all` under Run.
 5. **After each scenario after that:** step by step, the result, questions, and what's left, then wait (see "After
@@ -80,10 +77,10 @@ don't ask. Talk to the user at these moments:
    local; Docker doesn't have enough memory; a fix that has a side effect. Ask one question with your
    recommendation.
 7. **Hand-off,** when the user is done ("done", "stop here", or the last scenario they picked has run): all at once,
-   first a short summary of every scenario's result. If they answered the stack questions, write the fit page
-   ([references/finish/fit.md](references/finish/fit.md)); if not, offer them once. Then ask "Is there anything else
-   you'd like to know about Signadot?" and answer from the current docs, pricing and comparison pages, with
-   citations ([references/finish/questions.md](references/finish/questions.md)). Then the closing message: the
+   first a short summary of every scenario's result. Offer once a fit check for their own stack with the
+   `signadot-fit` skill. Then ask "Is there anything else you'd like to know about Signadot?" and answer from the
+   current docs, pricing and comparison pages, with citations
+   ([references/finish/questions.md](references/finish/questions.md)). Then the closing message: the
    report, the next step on one of their own services, and that everything stays running until they ask for
    teardown ([references/finish/playground.md](references/finish/playground.md)). Never tear down on your own.
 
@@ -99,7 +96,6 @@ one.
 
 | Input | Default |
 |---|---|
-| Customize | offered in the plan; the five stack questions only if they say "customize" (or yes at the hand-off) |
 | What to run | the basics, then the add-ons picked after the first scenario; "none for now" if they don't say |
 | Pace | asked after the first scenario: step by step or all at once; step by step if they don't say |
 | The first scenario's change | always route (ETAs of 1 second) |
@@ -128,17 +124,17 @@ The "Tell the user" column is how each step appears in your progress lines.
 
 | # | Step (trial-log ID) | Tell the user | What you run | Done when |
 |---|---|---|---|---|
-| 1 | `preflight` | Checking your computer | `bash $S/scripts/preflight.sh`, then the plan | no missing must-haves; plan sent; the user said OK, with their account type (and "customize" if they want it) |
+| 1 | `preflight` | Checking your computer | `bash $S/scripts/preflight.sh`, then the plan | no missing must-haves; plan sent; the user said OK, with their account type |
 | 2 | `cli` | Installing the Signadot CLI | `bash $S/scripts/install-cli.sh --trial-dir $T [--reuse <their signadot>]` | `sd`, `kc` and `hm` exist; then start local-development's "Set up" (fetch, patch, build) in the background |
 | 3 | `cluster` (in the background) | Creating a local Kubernetes cluster with the demo app | [references/setup/cluster.md](references/setup/cluster.md) §1–2, with a mesh file's install if the first request named a mesh | HotROD ready |
 | 4 | `account` ★ | Creating your Signadot account | [references/setup/account.md](references/setup/account.md) §1 | the dashboard loads |
 | 5 | `login` | Logging the trial's CLI in to your org | [references/setup/account.md](references/setup/account.md) §2 | `sd auth status` shows the trial org, and the trial's cluster is registered (`--register-only`; a cluster limit is caught here) |
-| 6 | `operator` | Installing Signadot in the cluster | [references/setup/cluster.md](references/setup/cluster.md) §3 (`scripts/install-operator.sh`) | `sidecars` shows all workloads; the cluster's dashboard page opened once and linked in chat (see "Dashboard links") |
+| 6 | `operator` | Installing Signadot in the cluster | [references/setup/cluster.md](references/setup/cluster.md) §3 (`scripts/install-operator.sh`) | `sidecars` shows all workloads; the cluster's dashboard page opened once and linked in chat ([references/finish/report.md](references/finish/report.md), "Dashboard links") |
 | 7 | `connect` | Connecting this computer to the cluster | [references/setup/cluster.md](references/setup/cluster.md) §4 | the frontend answers 200 through the connection |
 | 8 | `baseline` | Booking a ride on the unchanged app | [references/setup/cluster.md](references/setup/cluster.md) §5 (`scripts/ride.sh`, then the baseline link) | a plate and an ETA, every hop `baseline`; `baseline_url` recorded; the baseline tour sent |
 | 9 | the basics, one at a time | its menu name | [isolated-change.md](references/core/isolated-change.md), [multi-service-preview.md](references/core/multi-service-preview.md), [local-development.md](references/core/local-development.md), each followed by [references/finish/report.md](references/finish/report.md) "After each scenario" | each proven, the result shown, its page written and opened; after the first, the menu and pace answered; step by step, the user said to go on |
-| 10 | add-ons | each one's menu name | the picks from the menu (after the first scenario, and "After the basics"), each file in the order under "Combining add-ons", each followed by "After each scenario" | the user said "done", or every chosen one has run |
-| 11 | hand-off | — | all at once, the summary; the fit page if they answered the stack questions ([references/finish/fit.md](references/finish/fit.md)), questions ([references/finish/questions.md](references/finish/questions.md)), then [references/finish/playground.md](references/finish/playground.md) | the closing message is sent |
+| 10 | add-ons | each one's menu name | the picks from the menu (after the first scenario, and "After the basics"), each file in the order in [references/add-ons.md](references/add-ons.md), each followed by "After each scenario" | the user said "done", or every chosen one has run |
+| 11 | hand-off | — | all at once, the summary; the fit-check offer and questions ([references/finish/playground.md](references/finish/playground.md) §3, [references/finish/questions.md](references/finish/questions.md)); then the closing message | the closing message is sent |
 | 12 | teardown, on request | Removing the trial | [references/finish/teardown.md](references/finish/teardown.md) | everything in the trial log's resources is gone |
 
 Create `$T/trial-log.md` right after the OK and keep it current ([references/trial-log.md](references/trial-log.md)).
@@ -194,10 +190,7 @@ running until you ask me to remove it.
 1. **Create a new account.** It's free and takes about 2 minutes in your browser.
 2. **I already have an account.**
 
-**Want it tailored to your stack?** Say "customize", and while the cluster builds I'll ask five quick questions.
-You'll get the scenarios that fit your stack and a page on whether Signadot is a good fit.
-
-Reply "go ahead" with 1 or 2 (and "customize" if you'd like).
+Reply "go ahead" with 1 or 2.
 ```
 
 - **Installs:** the "kind and helm are missing, so I'll install them: `…`" sentence only when something is missing,
@@ -209,8 +202,8 @@ Reply "go ahead" with 1 or 2 (and "customize" if you'd like).
   "The basics will run on Istio ambient." for a mesh (installed during setup; about 2 more minutes).
 - **Existing login:** if preflight shows `signadot_login: <org>`, add to option 2: "(this computer is signed in to
   `<org>`)".
-- Record `account: new` or `account: existing`, and `path: customized` if they said "customize" (else `path:
-  standard`), under Run. If the reply doesn't say which account, ask that one thing when you reach the account step.
+- Record `account: new` or `account: existing` under Run. If the reply doesn't say which account, ask that one thing
+  when you reach the account step.
 - The OK covers everything listed, including the install command shown. Anything else needs its own yes ("Side
   effects and guardrails").
 
@@ -241,7 +234,8 @@ bold (`- **5. Kafka** …`), never as a markdown numbered list: chat apps renumb
    lost or handled twice. *Builds one image locally.*
 9. **Automated tests** (about 8 min). Runs HotROD's existing Playwright tests against a sandbox as a Job, then saves
    them as a reusable Plan and runs it against a good change, a broken one (it catches the bug), and the service on
-   your computer. *Changes two org settings: a plan runner and an allowed image.*
+   your computer. *Changes two org settings: a plan runner and an allowed image. Needs about 12 GB free on Docker's
+   disk.*
 
 **On a service mesh** · optional · each gets its own copy of the demo app next to the basics (1–2 GB each) and runs
 the first scenario there; nothing running is removed
@@ -277,7 +271,8 @@ What's running in the cluster: HotROD, a ride-booking app made of a few services
 which asks **location** for the pickup and drop-off, onto **Kafka**; **driver** takes it from there, finds nearby
 drivers in Redis and asks **route** for each one's ETA. Signadot's operator is installed next to it: a small
 **sidecar** in each service that can send a request to a sandbox when it carries the sandbox's routing key. I just
-booked a ride: plate T751234C, ETA 12m (every service answered as the normal version).
+booked a ride: plate T751234C, ETA 12m (every service answered as the normal version). More on HotROD:
+https://www.signadot.com/docs/tutorials/quickstart/hotrod
 
 **Next: Test one change in isolation.** I'll run a second copy of **route** that returns every ETA as 1 second,
 and book the same ride with and without its routing key.
@@ -309,15 +304,12 @@ The other two basics run next:
 Reply with the add-ons you'd like (numbers, "all", or "none for now") and "step by step" or "all at once".
 ```
 
-- **If they answered the stack questions:** in place of the full menu, the add-ons their answers point to
-  ([references/setup/customize.md](references/setup/customize.md) §3), as bullets with their menu numbers in bold and
-  their explainers, under "**Suggested for your stack**", then what the trial can't demo ("**Not in the demo, covered on the fit page:**
-  SQS"), then "Or anything else from the full menu: say "show the full menu"." If they named a mesh, suggest it
-  (it runs after the basics, in its own copy of the demo app).
 - **First request named more:** list it as already picked.
 - **Memory:** add up the basics and the picks from the scenario index. If it's more than `docker_mem_gb`, say so and
   how to raise it, or suggest fewer picks, before starting.
 - The reply's OK covers the picks, including the org settings automated tests change (say so on that item).
+- Record the picks as `selection:` under Run (the basics, then each pick's scenario ID, in run order), and update it
+  when the user adds or skips items.
 - When the picks are in, start their demo apps' deploys and the Jobs runner group in the background, so they
   overlap the basics.
 
@@ -373,6 +365,8 @@ Any questions about what just happened, or how Signadot did it?
 Say "go on" for the next one, "skip", "all at once" to run the rest without stopping, or "stop here".
 ```
 
+- Link the dashboard page for what the scenario created ([references/finish/report.md](references/finish/report.md),
+  "Dashboard links").
 - Keep the result to those four short lines, plus anything the scenario file asks for in the result (the
   two-service scenario's three-rides table). "How the key got there" is for the first two basics (for the
   two-service scenario: the route group's link added one key, and driver read it from the Kafka message); later
@@ -392,21 +386,7 @@ Say "go on" for the next one, "skip", "all at once" to run the rest without stop
 **All at once.** Before each scenario, its progress line (see "Showing progress"); after it, write its page as
 usual and send one line: `✓ <menu name> · <the proving values> · <its page>` (or `✗` and what was seen), then go on.
 At the hand-off, before anything else, send the summary: one line per scenario with what it proved and its preview
-link, and the overview page (`references/finish/playground.md` §3).
-
-## Dashboard links
-
-Point the user at the dashboard as things appear, so they see the product and not only the demo. Link the specific
-page in the result message, never only the bare domain:
-
-| What | Page | When |
-|---|---|---|
-| The cluster | `https://app.signadot.com/cluster/<cluster>` | once the operator is connected: open it once in the user's browser (as for report pages), and link it in chat |
-| A sandbox | the "Dashboard page:" line `sd sandbox apply` prints, or `https://app.signadot.com/sandbox/name/<name>` | in its scenario's result |
-| A route group | `https://app.signadot.com/routegroups/<name>` | in the two-service scenario's result |
-| A job | `https://app.signadot.com/testing/jobs/<job name>` | in the automated tests' result |
-
-Open only the cluster page; the rest are links, since every scenario already opens its report page.
+link, and the overview page (`references/finish/playground.md` §2 and §3).
 
 ## Scenario index
 
@@ -428,34 +408,10 @@ trial log and in these files, is its file name.
 | 7 · RabbitMQ | [rabbitmq](references/async/rabbitmq.md) | +3 min | +0.5 GB | on amd64, Docker (local image build) |
 | 8 · Redis Streams | [redis-streams](references/async/redis-streams.md) | +3 min | +0.5 GB | Docker (local image build) |
 | 9 · automated tests, part 1 | [jobs](references/testing/jobs.md) | +4 min | +1 GB | the driver sandbox (creates it if missing) |
-| 9 · automated tests, part 2 | [plans](references/testing/plans.md) | +4 min | — | the driver sandbox; two org settings |
+| 9 · automated tests, part 2 | [plans](references/testing/plans.md) | +4 min | — | the driver sandbox; two org settings; about 12 GB free disk |
 | 10 · Istio | [istio](references/infra/istio.md) | +3 min after the basics, +2 min during setup | +1.8 GB after the basics (mesh and copy), +0.6 GB during setup | after the basics, a kind cluster the trial created |
 | 11 · Istio ambient | [istio-ambient](references/infra/istio-ambient.md) | +3 min after the basics (+2 after Istio), +2 min during setup | +1.8 GB after the basics (+1.2 GB after Istio), +0.6 GB during setup | after the basics, a kind cluster the trial created |
 | 12 · Linkerd | [linkerd](references/infra/linkerd.md) | +3 min after the basics (+5 with a switch from Istio), +2 min during setup | +1.8 GB after the basics, +0.6 GB during setup | after the basics, a kind cluster the trial created; openssl |
-
-## Combining add-ons
-
-- **Service mesh:** named in the first request: install it during setup (its file's "Install before HotROD"), and
-  the basics run on it. Picked after the basics: each mesh gets its own namespace with its own copy of HotROD, next
-  to the basics ([references/infra/add-mesh.md](references/infra/add-mesh.md)); nothing running is removed. Istio
-  and Istio ambient share one Istio install and run side by side. The operator can't work with Linkerd and Istio at
-  once, so run the Istio picks first and ask before switching to Linkerd (add-mesh.md has the question).
-- **Namespaces:** HotROD runs in `hotrod`, and a mesh's copy in `hotrod-istio`, `hotrod-ambient` or
-  `hotrod-linkerd`. Every other demo app runs in its own namespace, named in its file. Never
-  deploy two apps into one namespace, and never change a namespace the trial didn't create. If a namespace
-  already exists on an existing cluster, ask before using it, and don't record it for teardown
-  (`references/setup/cluster.md` §1).
-- **Memory:** add up the basics and each pick from the index, compare with `docker_mem_gb`, and settle it before
-  starting. A mesh copy whose scenario is done can be removed to make room (add-mesh.md, "Tear down"); its page
-  stays.
-- **Demo apps** other than HotROD come from `signadot/examples`, fetched once at a pinned commit
-  (`references/setup/cluster.md` §2). Start their deploys as soon as they're picked, so image pulls overlap the
-  scenarios before them.
-- **Order:** the basics (isolated-change, multi-service-preview, local-development), always first and in that order;
-  then the meshes (Istio, Istio
-  ambient, then Linkerd); then data, async (Kafka first, then the menu order) and testing (jobs, then plans). Kafka,
-  jobs and plans reuse the driver sandbox from the two-service scenario, and create it if the user skipped that
-  scenario.
 
 ## Verifying results and handling failures
 
@@ -518,9 +474,8 @@ The user follows the trial through short progress lines. Keep them plain and eas
 - **Reports:** [references/finish/report.md](references/finish/report.md). One page per scenario,
   `$T/report/<scenario id>.html` from `assets/report/scenario.html`, written right after the scenario; and an
   overview, `$T/report/index.html` from `assets/report/index.html`, that links them, rebuilt after each scenario.
-- **Customizing:** [references/setup/customize.md](references/setup/customize.md) (the offer and the five
-  questions); **fit page** (only when they answered them): [references/finish/fit.md](references/finish/fit.md), from
-  the answers and `assets/fit/compatibility.md`; **questions:** [references/finish/questions.md](references/finish/questions.md).
+- **Questions and fit:** [references/finish/questions.md](references/finish/questions.md). Whether Signadot fits
+  their stack is the `signadot-fit` skill's job; the trial offers it at the hand-off.
 - **Hand-off:** [references/finish/playground.md](references/finish/playground.md), ending with its closing message.
 - **Teardown:** [references/finish/teardown.md](references/finish/teardown.md), only when the user asks.
 - **Resume:** if preflight shows `trial_log: present`, a trial ran from this folder before: follow "Resume and
@@ -531,6 +486,8 @@ The user follows the trial through short progress lines. Keep them plain and eas
 
 ## Docs
 
+The docs are the source for how Signadot works. These files say what this demo shows; when the user wants more (how a
+mesh routes, how a consumer filters, what a spec field does), fetch the page and explain from it, with its link.
 Each reference file ends with a Docs section that links the page it's based on; the report links the same pages for
 the user. Index of every docs page, with a markdown copy at `<page>.md`: https://www.signadot.com/docs/llms.txt.
 Concepts: https://www.signadot.com/docs/concepts/sandbox.md and

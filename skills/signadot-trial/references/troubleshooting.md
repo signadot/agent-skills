@@ -1,8 +1,9 @@
 # Troubleshooting
 
 Try the matching fix once, record what you did under Fallbacks, and move on. A failed scenario never blocks the
-others. For symptoms not listed here, see https://www.signadot.com/docs/guides/troubleshooting.md. First look at the
-state:
+others. This file covers what the trial's own setup runs into, with the trial's fix. For how Signadot itself behaves
+(routing, sandboxes, plans), the docs are the source: https://www.signadot.com/docs/guides/troubleshooting.md, and
+the page each reference file's Docs section links. First look at the state:
 
 ```bash
 "$T/bin/sd" sandbox get <name> -o json        # status.message says what it's waiting for
@@ -49,9 +50,9 @@ the CLI looks for the workload in another cluster. Fix the `local:` block, then 
 
 ## Scenarios
 
-**A sandbox stays Not Ready with `RoutingNotReady: DevMesh Sidecar absent on baseline <ns>/<deployment>`.** The
-baseline started before the operator was installed, so it has no routing proxy. Restart it:
-`"$T/bin/kc" -n <ns> rollout restart deploy`; the sandbox turns Ready within seconds.
+**A sandbox stays Not Ready with `RoutingNotReady: DevMesh Sidecar absent on baseline <ns>/<deployment>`.** In the
+trial, a demo app deployed before the operator: `"$T/bin/kc" -n <ns> rollout restart deploy`, and the sandbox turns
+Ready within seconds. Why: https://www.signadot.com/docs/guides/troubleshooting#devmesh-sidecar-absent.
 
 **Cluster limit** (`install-operator.sh` exits 9; `cluster-add.log` says "Limit reached: Clusters (numClusters), 1
 allowed"). The org can't register another cluster; a free org allows one. The script lists earlier trial clusters
@@ -64,9 +65,8 @@ allowed"). The org can't register another cluster; a free org allows one. The sc
 
 When they say it's done, run the `--register-only` command again (`references/setup/account.md` §2).
 
-**An apply fails with another limit, such as a number of sandboxes.** The org is at one of its plan's limits, which
-is likely in an existing org. Delete sandboxes it no longer needs, or ask the user which to remove; see
-https://www.signadot.com/docs/guides/admin/quotas-limits.md.
+**An apply fails with another limit, such as a number of sandboxes.** Likely in an existing org. Ask the user which of
+the org's sandboxes to remove; see https://www.signadot.com/docs/guides/troubleshooting#over-limit.
 
 **The login says "The device code has expired".** The user took longer than a few minutes to confirm. Run the login
 commands again and send the new link and code (`references/setup/account.md` §2).
@@ -77,10 +77,12 @@ starts more slowly but works.
 
 **A keyed request still reaches the baseline.** Make sure the header is exactly `baggage: sd-routing-key=<key>`, and
 that the snippet passed it as its own argument (copy the snippets as written: they avoid shell constructs that
-behave differently in bash and zsh). Right after a sandbox becomes ready, give routing a few seconds.
+behave differently in bash and zsh). Right after a sandbox becomes ready, give routing a few seconds. If it still
+misses: https://www.signadot.com/docs/guides/troubleshooting#requests-reach-baseline.
 
-**A sandboxed consumer or worker doesn't take its message.** Async consumers refresh their routing rules on a timer:
-about 10 seconds in the trial's demo apps. Wait, then send the message again.
+**A sandboxed consumer or worker doesn't take its message.** The trial's demo apps refresh their routing rules every 10
+seconds: wait, then send the message again. Why:
+https://www.signadot.com/docs/guides/troubleshooting#consumer-misses-new-sandbox.
 
 **local-development: port 8083 is busy.** `lsof -nP -iTCP:8083 -sTCP:LISTEN` shows what holds it. Stop the trial's own process
 (the guarded stop command in `references/core/local-development.md`), or ask the user about another one.
@@ -98,26 +100,36 @@ works on a kind cluster; on another local cluster, use its own image-load comman
 
 ## Testing
 
-**A job's log says "The execution has been restarted".** The log stream reconnected and replayed; the job ran once.
-Check `"$T/bin/sd" job get <job name>`.
+**A job's log says "The execution has been restarted".** Check `"$T/bin/sd" job get <job name>` for the final
+status; what the message means: https://www.signadot.com/docs/guides/troubleshooting#job-execution-restarted.
 
-**A job's artifacts aren't listed yet.** They're uploaded just after the job finishes; run `job get` again a few
-seconds later.
+**`plan run` fails with "no plan runner group on cluster".** The plan runner isn't on for this cluster yet
+(`references/testing/plans.md` "Before you start";
+https://www.signadot.com/docs/guides/troubleshooting#no-plan-runner-group).
 
-**`plan run` fails with "no plan runner group on cluster".** The plan runner org setting isn't on for this cluster
-(`references/testing/plans.md` "Before you start"). It takes about a minute to start after it's enabled.
+**`plan create` fails with "not in this org's allowed-images list".** Add `mcr.microsoft.com/playwright:*` (same
+section; https://www.signadot.com/docs/guides/troubleshooting#image-not-allowed).
 
-**A plan step fails on an image policy.** The org doesn't allow `mcr.microsoft.com/playwright:*` for `run-container`
-yet (same section).
-
-**A plan step fails at start with "operation not permitted" (Linux).** On Ubuntu 23.10 or newer, AppArmor stops
-the unprivileged user namespaces that plan steps run in, and a kind node inherits the host's setting (preflight shows
+**A plan step fails at start with "operation not permitted" (Linux).** On Ubuntu 23.10 or newer, AppArmor stops the
+unprivileged user namespaces that plan steps run in, and a kind node inherits the host's setting (preflight shows
 `apparmor_userns: restricted`). The user runs `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0` on the host;
 never run sudo yourself. Then run the plan again. See
-https://www.signadot.com/docs/reference/plans/cluster-requirements.md.
+https://www.signadot.com/docs/guides/troubleshooting#operation-not-permitted.
 
-**A plan run is `failed`, but `plan execution get-output <id> exit_code` prints `0`.** The tests passed; uploading the
-report afterwards failed (the run's error says "artifact upload failed … unexpected EOF"). Run the plan again.
+**A plan run is `failed`, but `plan execution get-output <id> exit_code` prints `0`.** The tests passed and only
+uploading the report failed: run the plan again
+(https://www.signadot.com/docs/guides/troubleshooting#failed-with-exit-code-0).
+
+**A plan step fails with "no space left on device" while extracting the image.** The plan runner keeps an unpacked
+copy of the test image for every run, and the kind node's disk (Docker's) is full: `docker exec
+signadot-trial-control-plane df -h /` shows `Avail` near 0. Restart the runner pod, which frees its copies (Signadot
+recreates it): `"$T/bin/kc" -n signadot delete pod plan-runner-<cluster>-0`, then
+`"$T/bin/kc" -n signadot wait --for=condition=ready pod/plan-runner-<cluster>-0 --timeout=300s`, and run the plan
+again. If space is still short, Docker's disk is full of other things: tell the user (`docker system df` shows
+what), and never prune their images or volumes yourself.
+
+**A test fails with "strict mode violation … resolved to 2 elements".** HotROD's test found two identical rows on the
+page (two "Resolving routes" lines): a flaky test, not the sandbox. Run the plan or job again.
 
 ## Meshes
 
@@ -137,6 +149,6 @@ operator adds sandbox routes to HotROD's VirtualServices, so check they exist (`
 virtualservices`, where `<ns>` is `hotrod` or `hotrod-ambient`) and that the operator values have `istio.enabled:
 true`.
 
-**On Istio ambient, a sandbox is Ready but keyed requests still reach the baseline.** No waypoint is applying the
-routes. Check that HotROD's namespace has `istio.io/dataplane-mode=ambient` and `istio.io/use-waypoint=waypoint`,
-and that the `waypoint` Gateway's pod is running.
+**On Istio ambient, a sandbox is Ready but keyed requests still reach the baseline.** No waypoint is applying the routes
+(https://www.signadot.com/docs/guides/troubleshooting#ready-but-some-callers-reach-baseline). Run the mesh check in
+`references/infra/istio-ambient.md`: both namespace labels, and the `waypoint` Gateway's pod running.

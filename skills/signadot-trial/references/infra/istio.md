@@ -6,9 +6,8 @@ adds about 0.6 GB of memory, in namespace `istio-system`; a copy adds about 1.2 
 
 ## What it shows
 
-Signadot routing on an existing Istio mesh, with no extra proxy. Istio routes at the source: each caller's Envoy
-sidecar decides where a request goes. The operator adds routes for each sandbox to HotROD's VirtualServices, matching
-the routing key in the `baggage` header; requests without it keep going to the baseline.
+Signadot routing on Istio, with no extra proxy: the operator adds each sandbox's routes to HotROD's VirtualServices,
+and the caller's Envoy sidecar applies them. How it works: the Istio guide (Docs).
 
 ## Install before HotROD
 

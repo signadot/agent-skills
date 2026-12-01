@@ -15,6 +15,7 @@ desc=$(echo "$fm" | awk '/^description:/ {f=1; next} f && /^[a-z]+:/ {f=0} f' | 
 # 2. Every reference file is linked from SKILL.md, every path the files mention exists, and the skill folder holds
 #    only what agents need (everything in it is installed for every user).
 for f in $(cd "$S" && find references -name '*.md' | sort); do grep -q "($f)" "$S/SKILL.md" || bad "SKILL.md doesn't link $f"; done
+[ "$(wc -l < "$S/SKILL.md")" -lt 500 ] || bad "SKILL.md must stay under 500 lines; move detail to references/"
 for p in $(cd "$S" && grep -rhoE '(references|assets|scripts)/[A-Za-z0-9_./-]+\.(md|sh|yaml|html|css|patch)' SKILL.md references | sort -u); do
   [ -e "$S/$p" ] || bad "a file mentions $p, which doesn't exist"
 done
@@ -66,11 +67,8 @@ done
 # 6. Report templates: every slot report.md fills, the stylesheet and copy script next to the pages, and nothing
 #    that loads from the network.
 R=$S/assets/report
-for k in title summary overview fit scenarios urls; do
+for k in title summary overview scenarios urls; do
   grep -q "<!-- FILL:$k" "$R/index.html" || bad "overview template: no FILL:$k slot"
-done
-for k in verdict stack solves effort questions; do
-  grep -q "<!-- FILL:$k" "$R/fit.html" || bad "fit template: no FILL:$k slot"
 done
 for k in title status headline app change sandbox routing tryit; do
   grep -q "<!-- FILL:$k" "$R/scenario.html" || bad "scenario template: no FILL:$k slot"
@@ -89,7 +87,7 @@ for f in core/isolated-change core/multi-service-preview core/local-development 
   echo "$t" | grep -q '^- \*\*Sandbox:' || bad "$f.md: Try it yourself has no Sandbox step"
   echo "$t" | grep -q '^- \*\*Check:' || bad "$f.md: Try it yourself has no Check step"
 done
-for f in "$R/index.html" "$R/scenario.html" "$R/fit.html"; do
+for f in "$R/index.html" "$R/scenario.html"; do
   grep -q '<link rel="stylesheet" href="report.css">' "$f" || bad "${f#"$S"/}: must use report.css next to it"
   grep -q '<script src="report.js" defer></script>' "$f" || bad "${f#"$S"/}: must load report.js (the Copy buttons)"
   grep -iE '<script' "$f" | grep -vq '<script src="report.js" defer></script>' && bad "${f#"$S"/}: runs a script other than report.js"
@@ -121,18 +119,14 @@ has references/infra/istio.md 'global.hub=$H' "Istio's images must come from Doc
 has scripts/install-operator.sh '--reuse-values' "upgrading the installed operator must keep its cluster token"
 has references/infra/add-mesh.md 'docker stats' "adding a mesh must check Docker's memory first"
 has references/infra/linkerd.md 'get namespace linkerd' "an existing Linkerd must be detected, not reinstalled"
-has references/setup/customize.md "Never read the user's repos" "customizing must ask, never read the user's code, other projects or the agent's memory"
-has references/finish/fit.md 'assets/fit/compatibility.md' "the fit page must take every status from the compatibility matrix"
-has references/finish/fit.md 'Only when the user answered the stack questions' "only a user who answered the stack questions gets the fit page"
 has references/finish/playground.md 'signadot-validate' "the closing message must give the next step on the user's own service"
 has references/core/multi-service-preview.md 'Three rides, one app' "the two-service scenario must compare both scenarios' sandboxes on one app"
 has references/core/local-development.md '(60-50) + 50' "the third scenario must change route's code and prove it"
 has references/setup/account.md '--register-only' "the cluster must be registered right after login, so a cluster limit is caught early"
 has references/finish/teardown.md 'app.signadot.com/cluster/signadot-trial<suffix>' "teardown must tell the user to delete the cluster registration, with its link"
-has references/finish/fit.md 'about 80% or more' "a minority gap must still get a Yes verdict, with the gap named"
 has SKILL.md 'never as a markdown numbered list' "non-consecutive menu numbers must be bullets, or chat apps renumber them"
 has references/setup/account.md 'The connection completes only after you' "the login message must say the user signs in after confirming the code"
-has SKILL.md 'step by step' "the plan must ask for the pace: step by step or all at once"
+has SKILL.md 'step by step' "the first scenario's result must ask for the pace: step by step or all at once"
 has references/finish/questions.md 'docs/llms.txt' "answers must come from the current docs, not the agent's training"
 has references/finish/questions.md 'Cite every claim' "answers must cite their sources"
 has references/async/rabbitmq.md 'orders_exchange' "the RabbitMQ demo's exchange is orders_exchange (orders is RabbitMQ's own routing key)"

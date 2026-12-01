@@ -92,7 +92,11 @@ Each call prints the workflow ID and the routing key it carried.
 ```
 
 Done when the baseline worker logged tasks only with routing key `''` and the sandbox worker only with `<key>`.
-Both workflows ran on the same server and task queue.
+Both workflows ran on the same server and task queue. A worker hands back a task that isn't its own, and Temporal
+retries it with a growing delay, so a transfer can take a minute or two to reach the right worker (in the last live
+run, each was handed back four or five times). Until then the grep above prints nothing for that transfer (the full
+log shows only "cannot handle routing key" lines): repeat the three commands every 15 seconds for up to 2 minutes
+before calling it failed.
 
 Then read, for each workflow ID the start calls printed, which worker completed its steps, as the Temporal UI
 shows it:
@@ -106,11 +110,9 @@ The transfer without the key prints only the normal worker (`1@temporal-worker-<
 the sandbox's (`1@temporal-worker<suffix>-dep-temporal-worker-…`). Put both on the page: they're what the user will
 see in the Temporal UI.
 
-Explain the hand-back on the page too, because the user will see it: either worker may pick up a step first. A
-worker that picks up a step that isn't its own hands it back, which the Temporal UI shows as a **Workflow Task
-Failed** event with "Workflow/Worker cannot handle routing key", and the right worker then runs the step. So the
-sandbox's worker can appear once in a transfer without the key (as that failed task), and the normal worker in one
-with the key. The steps that completed show who really ran it.
+The user will see a **Workflow Task Failed** event ("Workflow/Worker cannot handle routing key") in the Temporal UI,
+so say on the page what it is: a worker handed back a step that wasn't its own, and the right worker then ran it.
+The completed steps show who really ran each transfer. The tutorial explains the interceptors behind it (Docs).
 
 For the page's diagram: `client → temporal:money-transfer → worker(baseline: no key) ·
 worker(temporal-worker<suffix>: <key>)`.

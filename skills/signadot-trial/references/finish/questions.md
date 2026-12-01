@@ -21,7 +21,7 @@ it up first, every time, and fetch the pages you use:
 | How something works, setup, integrations, limits | The docs index, https://www.signadot.com/docs/llms.txt; every page has a markdown copy at `<page>.md` |
 | Price, plans, free tier, trial length | https://www.signadot.com/pricing/ |
 | How Signadot compares with a named tool | `https://www.signadot.com/comparison/<tool>/` (singular, e.g. `/comparison/telepresence/`). There's no index page; the site-wide https://www.signadot.com/llms.txt lists every comparison page, and pricing |
-| Fit with their stack | `assets/fit/compatibility.md` first (its rows link the guides), then the guide itself |
+| Whether a part of their stack works (a mesh, a broker, a database) | The docs index: find that part's guide and read it. If the docs don't mention it, it's unknown, not unsupported: say so. For a verdict on their whole stack, offer the `signadot-fit` skill if you haven't yet (`references/finish/playground.md` §3) |
 
 ## How to answer
 

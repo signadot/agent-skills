@@ -81,7 +81,8 @@ The first start pulls about 3.5 GB of images; Kafka is the slowest. Every 30–6
 pending (`"$T/bin/kc" -n hotrod get pods`). Done when every deployment is available and both statefulsets are
 rolled out. Record `namespace hotrod` under Resources.
 
-This is also when to start each chosen async demo app's deploy, so its images pull while you do the basics.
+If the first request named Temporal, RabbitMQ or Redis Streams, start its deploy now, so its images pull during the
+basics; otherwise start it when it's picked (SKILL.md, "After the first scenario").
 Temporal, RabbitMQ and Redis Streams come from `signadot/examples` at a pinned commit; fetch it once for all of
 them, then run each chosen file's "Set up":
 
@@ -100,13 +101,14 @@ bash "$S/scripts/install-operator.sh" --trial-dir "$T" --cluster "signadot-trial
 ```
 
 It registers the cluster in the org, installs the operator (namespace `signadot`) with the cluster token passed
-privately, waits until Signadot sees it, and restarts HotROD's four services so they get the routing proxy. Done when
-it prints `operator_version: …` and `sidecars: 4/4`. Record the operator version under Run. Then open the
-cluster's dashboard page, `https://app.signadot.com/cluster/<cluster>`, once in the user's browser, and link it in
-your progress line ("Signadot sees your cluster: <link>"; SKILL.md, "Dashboard links"). If `sidecars` is short,
+privately, waits until Signadot sees it, and restarts HotROD's four services so they get the routing proxy. Done when it
+prints `operator_version: …` and `sidecars: 4/4`. Record the operator version under Run. Then open the cluster's
+dashboard page, `https://app.signadot.com/cluster/<cluster>`, once in the user's browser, and link it in your progress
+line ("Signadot sees your cluster: <link>"; `references/finish/report.md`, "Dashboard links"). If `sidecars` is short,
 see troubleshooting.md. It's safe to re-run: it skips what's already done. The script installs the chart version the
 skill was verified with; for installing the operator on a cluster of their own, the user follows
-https://www.signadot.com/docs/installation/signadot-operator.md.
+https://www.signadot.com/docs/installation/signadot-operator.md (its "Local clusters" section covers single-node
+clusters like this one).
 
 If you started a demo app's deploy before this step (its file's "Set up"), restart its deployments now so they get
 the routing proxy too, or its sandbox stays Not Ready with `RoutingNotReady`:
