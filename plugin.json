@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "signadot",
+  "version": "1.0.0",
+  "description": "Signadot for coding agents: skills to check fit, run a trial, validate code changes against real Kubernetes dependencies and author plans, plus the Signadot MCP server.",
+  "author": {
+    "name": "Signadot",
+    "url": "https://www.signadot.com"
+  },
+  "homepage": "https://www.signadot.com/docs/integrations/coding-agents",
+  "repository": "https://github.com/signadot/agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "signadot",
+    "kubernetes",
+    "microservices",
+    "sandbox",
+    "ephemeral-environments",
+    "testing",
+    "mcp"
+  ]
+}
