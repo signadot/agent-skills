@@ -9,7 +9,7 @@ and validating changes against real Kubernetes microservice dependencies.
 ### As a plugin
 
 The plugin installs every skill below and connects the
-[Signadot MCP server](https://www.signadot.com/docs/integrations/mcp), which
+[Signadot MCP server](https://www.signadot.com/docs/getting-started/installation/coding-agents#mcp-server), which
 lets your agent list clusters and workloads and create sandboxes and route
 groups.
 
@@ -115,6 +115,25 @@ compose params and steps, run plans, and inspect outputs and logs.
 
     npx skills add signadot/agent-skills --skill signadot-plan
 
+## What the plugin runs and sends
+
+- **MCP server.** The plugin starts `signadot mcp` from the Signadot CLI on
+  your `PATH`. It forwards tool calls to Signadot's hosted MCP server at
+  `mcp.signadot.com`, using the CLI's credentials. Tools that change a
+  sandbox or route group ask for your confirmation first.
+- **`signadot-fit`** reads public pages on signadot.com and the docs. It runs
+  no commands and reads none of your files.
+- **`signadot-trial`** runs scripts in `skills/signadot-trial/scripts/`. With
+  your consent it installs the Signadot CLI from its GitHub release, checked
+  against the release's `checksums.txt`, installs kubectl, kind, helm or git
+  if missing, creates a local kind cluster and installs the Signadot Operator
+  from `charts.signadot.com`.
+- **`signadot-validate` and `signadot-plan`** run the `signadot` CLI and the
+  MCP tools against your Signadot org and cluster.
+
+What Signadot does with your data is covered by the
+[privacy policy](https://www.signadot.com/privacy-policy/).
+
 ## Requirements
 
 - An AI coding agent
@@ -131,6 +150,10 @@ Changing a skill or `mcp.json`? Raise `version` in `plugin.json`, which is how
 Codex tells that the plugin has an update. Claude Code follows the commit, so
 `.claude-plugin/plugin.json` sets no version. Check the manifests with
 `claude plugin validate .` before you push.
+
+`assets/icon.png` is the plugin's icon in the Claude, Cursor and OpenAI
+directories. The Claude directory reads it only when the listing is first
+created, so changing the file later doesn't update that listing.
 
 ## License
 

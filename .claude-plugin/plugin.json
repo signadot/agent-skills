@@ -6,7 +6,12 @@
     "name": "Signadot",
     "url": "https://www.signadot.com"
   },
-  "homepage": "https://www.signadot.com/docs/integrations/coding-agents",
+  "homepage": "https://www.signadot.com/docs/getting-started/installation/coding-agents",
+  "documentationUrl": "https://www.signadot.com/docs/getting-started/installation/coding-agents",
+  "supportUrl": "https://github.com/signadot/agent-skills/issues",
+  "privacyPolicyUrl": "https://www.signadot.com/privacy-policy/",
+  "termsOfServiceUrl": "https://www.signadot.com/terms-of-service/",
+  "icon": "./assets/icon.png",
   "repository": "https://github.com/signadot/agent-skills",
   "license": "Apache-2.0",
   "keywords": [
