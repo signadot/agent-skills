@@ -25,8 +25,8 @@ Run this after the kind cluster is up (`references/setup/cluster.md` §1) and be
 whose pods have Envoy sidecars, and ambient namespaces with a waypoint. So Istio ambient can be added later without
 reinstalling. Waypoints are Gateway API resources, so the Gateway API CRDs come first. Charts go through `$T/bin/hm`
 (helm with the trial's kubeconfig and cache), with the repository given per command, so the user's helm setup
-doesn't change. The images come from Docker Hub (`global.hub`, and `hub` for ztunnel): the charts' default
-registry, `registry.istio.io`, refuses anonymous pulls.
+doesn't change. The images come from Docker Hub (`global.hub`, and `hub` for ztunnel): Istio retired the charts'
+default registry, `registry.istio.io/release`, on 2026-12-16, and it no longer serves images.
 
 ```bash
 "$T/bin/kc" get crd gateways.gateway.networking.k8s.io >/dev/null 2>&1 \
