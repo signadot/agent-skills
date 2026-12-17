@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "signadot",
+  "version": "1.0.0",
+  "description": "Signadot for coding agents: skills to check fit, run a trial, validate code changes against real Kubernetes dependencies and author plans, plus the Signadot MCP server.",
+  "author": {
+    "name": "Signadot",
+    "url": "https://www.signadot.com"
+  },
+  "homepage": "https://www.signadot.com/docs/getting-started/installation/coding-agents",
+  "repository": "https://github.com/signadot/agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "signadot",
+    "kubernetes",
+    "microservices",
+    "sandbox",
+    "ephemeral-environments",
+    "testing",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Signadot",
+        "shortDescription": "Test changes in K8s sandboxes",
+        "longDescription": "Signadot gives each code change a lightweight sandbox in your Kubernetes cluster, so your agent can verify it against real dependencies before merge. The skills check whether Signadot fits your org, run a hands-on trial on a local cluster, validate code changes through the cluster with a routing key, and author reusable Signadot plans. The Signadot MCP server lets the agent list clusters and workloads and manage sandboxes and route groups. The MCP server runs the Signadot CLI (v1.4.0 or later), signed in with `signadot auth login`.",
+        "developerName": "Signadot",
+        "category": "Developer Tools",
+        "websiteURL": "https://www.signadot.com",
+        "supportURL": "https://github.com/signadot/agent-skills/issues",
+        "privacyPolicyURL": "https://www.signadot.com/privacy-policy/",
+        "termsOfServiceURL": "https://www.signadot.com/terms-of-service/",
+        "defaultPrompt": [
+          "Is Signadot a fit for our team?",
+          "Try Signadot on a local cluster.",
+          "Validate this change against the real cluster with Signadot."
+        ],
+        "brandColor": "#004165",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}
