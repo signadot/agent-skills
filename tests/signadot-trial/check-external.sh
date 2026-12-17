@@ -46,7 +46,7 @@ op=$(sed -n 's/^OPERATOR_VERSION=\([0-9.]*\).*/\1/p' "$S/scripts/install-operato
 get https://charts.signadot.com/index.yaml | grep -q "operator-$op.tgz" || bad "operator chart $op"
 istio=$(sed -n 's/.*istiod --repo .* --version \([0-9.]*\).*/\1/p' "$S/references/infra/istio.md" | head -1)
 [ "$(code "https://blob.istio.io/istio-release/charts/istiod-$istio.tgz")" = 200 ] || bad "istiod chart $istio"
-# istio.md pulls Istio's images from Docker Hub (registry.istio.io refuses anonymous pulls).
+# istio.md pulls Istio's images from Docker Hub (Istio retired registry.istio.io/release on 2026-12-16).
 for r in pilot:$istio-distroless proxyv2:$istio-distroless install-cni:$istio-distroless ztunnel:$istio; do
   [ "$(code "https://hub.docker.com/v2/repositories/istio/${r%%:*}/tags/${r#*:}")" = 200 ] || bad "Istio image istio/$r on Docker Hub"
 done
