@@ -1,0 +1,14 @@
+{
+  "name": "signadot",
+  "description": "Signadot skills and MCP server for coding agents",
+  "owner": {
+    "name": "Signadot",
+    "url": "https://www.signadot.com"
+  },
+  "plugins": [
+    {
+      "name": "signadot",
+      "source": "./"
+    }
+  ]
+}
