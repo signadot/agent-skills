@@ -144,6 +144,9 @@ Check in this order:
    - their system is a single service, such as a monolith (its own workers, cache and database don't make it
      several), and no split is planned: a sandbox runs the changed services next to shared, unchanged ones
      (source 1), and here there are none to share;
+   - their control plane must be self-hosted or air-gapped: Signadot hosts the control plane, and there's no
+     self-hosted or air-gapped option (cite the docs page on the control plane, which runs at `api.signadot.com`
+     and `app.signadot.com`);
    - what they need is a place to run untrusted or agent-generated code: an agent sandbox, a different kind of
      product that works alongside Signadot (source 3).
 
@@ -152,9 +155,12 @@ Check in this order:
 2. **Depends on <what>:** something that decides the answer isn't known yet: where their services run, a planned
    move to Kubernetes or split of a monolith, or a **?** or ✗ that covers a large part of what they'd test (about a
    fifth or more of their services, or the main way they talk). Name it, say what each answer would mean, and give
-   the cheapest way to settle it. For a planned move, say what holds once it's done.
+   the cheapest way to settle it. For a planned move, say what holds once it's done. Not knowing whether their
+   services propagate tracing headers is never one of these, however many services it covers: see Fit, with gaps.
 3. **Fit, with gaps:** the services they'd test run on Kubernetes, and a smaller part is **?** or ✗ (a queue with
-   no guide, a few services the docs don't cover). Name each gap and who can settle it.
+   no guide, a few services the docs don't cover). Name each gap and who can settle it. When they can't say
+   whether their services propagate tracing headers, the verdict is Fit, with gaps, with header propagation named
+   as the gap.
 4. **Fit:** the services they'd test run on Kubernetes, and every part is ✓ or ⚠. Name each ⚠ as work to do.
 
 ### Is it worth it now?
