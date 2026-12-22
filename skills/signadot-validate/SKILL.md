@@ -124,7 +124,7 @@ cluster access.
 | Create an isolated sandbox for this task | Do autonomously when cluster/workload are unambiguous |
 | Update a sandbox clearly owned by this task | Do autonomously |
 | Update a shared sandbox or routegroup | Ask first |
-| Add preview endpoints such as `defaultRouteGroup.endpoints` | Ask first; they are reachable from outside the cluster and need a Signadot login or an API key |
+| Add preview endpoints such as `defaultRouteGroup.endpoints` | Ask first; they are reachable from outside the cluster. On Signadot's domain they need a Signadot login or an API key; on your own domain, access control is yours |
 | Delete a sandbox | Ask first; default is leave it up |
 | Run `sudo signadot local connect --cluster <cluster>` or `signadot local disconnect` | Ask the user to run it; it modifies the local network stack and may require sudo |
 | Run `signadot local status` or `signadot local proxy` | Do autonomously when useful; proxy is diagnostic, not proof of validation |
