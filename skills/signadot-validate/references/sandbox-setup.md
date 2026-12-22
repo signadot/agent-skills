@@ -80,7 +80,8 @@ calling create/update. When available, call `get_workflow_docs` with
 - `connection.devboxId` is required for local workloads.
 - The `from` workload must come from workload resolution output.
 - The sandbox mapping port is the workload/container port, not the Service port.
-- Do not add public preview endpoints unless the user explicitly asks.
+- Do not add preview endpoints unless the user explicitly asks. They are
+  reachable from outside the cluster and need a Signadot login or an API key.
 
 After create/update, poll until both are true:
 

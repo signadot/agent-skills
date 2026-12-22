@@ -112,7 +112,7 @@ cluster access.
 | Cluster DNS/IP is resolvable locally | `signadot local connect` or a devbox makes `.svc` names reachable |
 | Local stdout/stderr streams during routed requests | Watch requests land in changed code, see panics, attach a debugger |
 | Sandbox readiness, forks, routing state, and tunnel connection | Confirm the sandbox can route before testing code |
-| Preview endpoints, when explicitly requested | Deterministically hit a fork without manual routing headers, but may expose a public `*.preview.signadot.com` URL |
+| Preview endpoints, when explicitly requested | Deterministically hit a fork without manual routing headers, through a `*.preview.signadot.com` URL that is reachable from outside the cluster and needs a Signadot login or an API key |
 | Routing-key isolation | Prove keyed traffic hits the sandbox while unkeyed traffic stays on baseline |
 | `signadot local proxy` | Diagnose dependency reachability; not a validation result |
 
@@ -124,7 +124,7 @@ cluster access.
 | Create an isolated sandbox for this task | Do autonomously when cluster/workload are unambiguous |
 | Update a sandbox clearly owned by this task | Do autonomously |
 | Update a shared sandbox or routegroup | Ask first |
-| Add public preview endpoints such as `defaultRouteGroup.endpoints` | Ask first |
+| Add preview endpoints such as `defaultRouteGroup.endpoints` | Ask first; they are reachable from outside the cluster and need a Signadot login or an API key |
 | Delete a sandbox | Ask first; default is leave it up |
 | Run `sudo signadot local connect --cluster <cluster>` or `signadot local disconnect` | Ask the user to run it; it modifies the local network stack and may require sudo |
 | Run `signadot local status` or `signadot local proxy` | Do autonomously when useful; proxy is diagnostic, not proof of validation |
